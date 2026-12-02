@@ -652,7 +652,7 @@ const AgentChatSection = ({ embed = false, image = evanPortrait }: { embed?: boo
                             className="w-full rounded-xl border border-black/[0.08] bg-[hsl(var(--term-panel))] px-4 py-3 text-sm outline-none transition-colors focus:border-[hsl(var(--term-cyan)/0.55)] text-[hsl(var(--term-text))] placeholder:text-[hsl(var(--term-muted))]"
                           />
                         </div>
-                        {leadError && <p className="text-xs text-red-500 px-1">{leadError}</p>}
+                        {leadError && <p className="text-xs text-red-600 px-1">{leadError}</p>}
                         <button
                           type="submit"
                           className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white transition-all hover:brightness-110"
@@ -703,6 +703,7 @@ const AgentChatSection = ({ embed = false, image = evanPortrait }: { embed?: boo
                     <input
                       value={input}
                       onChange={(e) => setInput(e.target.value)}
+                      aria-label="Message EVan, the EV advisor"
                       placeholder="Ask me about EVs, Charging, Range, and more"
                       className="flex-1 bg-transparent text-sm md:text-base outline-none py-2 text-[hsl(var(--term-text))] placeholder:text-[hsl(var(--term-muted))]"
                       disabled={loading}
@@ -745,11 +746,11 @@ const AgentChatSection = ({ embed = false, image = evanPortrait }: { embed?: boo
                     E-Mobility Advisor to your website and engage your visitors.
                   </p>
                 </div>
-                <Link to="/contact-us" className="shrink-0">
-                  <Button variant="green" className="rounded-xl">
+                <Button asChild variant="green" className="rounded-xl">
+                  <Link to="/contact-us" className="shrink-0">
                     <Sparkles className="w-4 h-4" /> Add EVan to my site
-                  </Button>
-                </Link>
+                  </Link>
+                </Button>
               </div>
             )}
           </div>

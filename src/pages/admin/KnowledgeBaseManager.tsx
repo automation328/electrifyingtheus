@@ -151,7 +151,7 @@ const KnowledgeBaseManager = () => {
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-foreground truncate">{r.title || r.source}</span>
-                  <span className={`text-[10px] uppercase font-bold tracking-wide rounded-full px-2 py-0.5 ${r.status === "published" ? "bg-primary/10 text-primary" : "bg-amber-500/15 text-amber-600"}`}>{r.status}</span>
+                  <span className={`text-[10px] uppercase font-bold tracking-wide rounded-full px-2 py-0.5 ${r.status === "published" ? "bg-primary/10 text-primary" : "bg-amber-500/15 text-amber-800"}`}>{r.status}</span>
                 </div>
                 <p className="text-xs text-muted-foreground truncate mt-0.5">
                   {r.source}{r.status === "published" && r.chunk_count ? ` · ${r.chunk_count} chunks embedded` : ""}

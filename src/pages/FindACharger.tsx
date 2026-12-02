@@ -454,11 +454,11 @@ const FindACharger = () => {
                 Alternative Fueling Station Locator.
               </p>
             </div>
-            <a href={STATION_LOCATOR_URL} target="_blank" rel="noopener noreferrer" className="shrink-0">
-              <Button variant="green" className="rounded-xl">
+            <Button asChild variant="green" className="rounded-xl">
+              <a href={STATION_LOCATOR_URL} target="_blank" rel="noopener noreferrer" className="shrink-0">
                 Open Station Locator <ExternalLink className="w-4 h-4" />
-              </Button>
-            </a>
+              </a>
+            </Button>
           </div>
 
           {/* Range map cross-link */}
@@ -469,11 +469,11 @@ const FindACharger = () => {
                 Pick your EV and a ZIP code to see its driving range as a radius on the map.
               </p>
             </div>
-            <Link to="/range-map" className="shrink-0">
-              <Button variant="outline" className="rounded-xl">
+            <Button asChild variant="outline" className="rounded-xl">
+              <Link to="/range-map" className="shrink-0">
                 Open Range Map <Gauge className="w-4 h-4" />
-              </Button>
-            </Link>
+              </Link>
+            </Button>
           </div>
 
           {/* Connector primer */}

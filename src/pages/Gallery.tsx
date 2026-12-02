@@ -60,7 +60,7 @@ const Gallery = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-secondary/5 to-transparent" aria-hidden />
           <div className="container relative z-10 px-4 max-w-5xl">
             <div className="text-center max-w-2xl mx-auto">
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4 animate-fade-up">
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4 animate-fade-up">
                 <Camera className="w-3.5 h-3.5" /> Photos and Videos
               </span>
               <h1 className="text-4xl md:text-6xl font-bold font-display text-foreground mb-4 animate-fade-up" style={{ animationDelay: "0.08s" }}>

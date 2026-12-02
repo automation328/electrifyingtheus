@@ -241,7 +241,7 @@ const WebinarRegisterForm = ({ eventTitle, eventTime, eventSummary, registerUrl,
           <input id="wr-question" type="text" value={f.question} onChange={set("question")} className={inputCls} placeholder="Your question" />
         </div>
 
-        {err && <p className="text-sm text-destructive">{err}</p>}
+        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
 
         <button type="submit" disabled={busy}
           className="inline-flex items-center gap-2 gradient-primary text-primary-foreground font-bold px-7 py-3.5 rounded-2xl shadow-card hover:opacity-90 transition disabled:opacity-70">

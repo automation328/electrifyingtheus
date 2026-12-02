@@ -122,7 +122,7 @@ const VideoGateDialog = ({ open, onOpenChange, onUnlock, videoTitle }: Props) =>
             </div>
           </div>
 
-          {error && <p className="text-sm text-red-500">{error}</p>}
+          {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
           <Button type="submit" variant="hero" className="w-full rounded-xl" disabled={sending}>
             {sending

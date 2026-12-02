@@ -167,7 +167,7 @@ const CommunityBlogs = () => {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-8">
         <div>
-          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-3">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-3">
             <PenLine className="w-3.5 h-3.5" /> Community Blogs
           </span>
           <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">

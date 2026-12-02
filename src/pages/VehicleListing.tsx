@@ -399,7 +399,7 @@ const VehicleListing = () => {
                       value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
                     <Input type="tel" placeholder="Phone (optional)" aria-label="Phone"
                       value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-                    {formError && <p className="text-sm text-destructive">{formError}</p>}
+                    {formError && <p role="alert" className="text-sm text-destructive">{formError}</p>}
                     <Button type="submit" className="w-full rounded-xl h-11" disabled={sending}>
                       {sending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Enquire about this vehicle"}
                     </Button>

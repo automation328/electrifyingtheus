@@ -145,7 +145,7 @@ const Navbar = () => {
                 className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
                   solid
                     ? "text-foreground hover:text-primary hover:bg-muted"
-                    : "text-primary-foreground/90 hover:text-primary-foreground hover:bg-primary-foreground/10"
+                    : "text-primary-foreground hover:text-primary-foreground hover:bg-primary-foreground/10"
                 }`}
               >
                 {item.label}
@@ -264,14 +264,14 @@ const Navbar = () => {
                     </a>
                   );
                 })}
-                <a
+                <Button asChild variant="default" className="w-full">
+                  <a
                   href="/find-a-charger"
                   className={`block mt-2 ${open ? "nav-item" : ""}`}
                   style={open ? { animationDelay: `${navItems.length * 40}ms` } : undefined}
                   onClick={closeMenu}
-                >
-                  <Button variant="default" className="w-full">Find a Charger</Button>
-                </a>
+                >Find a Charger</a>
+                </Button>
               </div>
             </div>
           </div>

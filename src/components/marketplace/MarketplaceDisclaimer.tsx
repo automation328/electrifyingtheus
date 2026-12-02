@@ -17,7 +17,7 @@ import {
 const MarketplaceDisclaimer = ({ className = "" }: { className?: string }) => (
   <section className={`rounded-2xl border border-border bg-card px-5 py-4 md:px-6 ${className}`}>
     <div className="flex items-start gap-3">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-600">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800">
         <ShieldAlert className="h-[18px] w-[18px]" aria-hidden />
       </span>
       <div className="min-w-0">

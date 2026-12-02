@@ -24,7 +24,7 @@ const statusStyle = (s: string) =>
     // uses for its own "live / go" affordances.
     ? "bg-secondary/10 text-secondary"
     : s === "draft"
-      ? "bg-amber-500/15 text-amber-600"
+      ? "bg-amber-500/15 text-amber-800"
       : "bg-muted text-muted-foreground";
 
 /**
@@ -562,7 +562,7 @@ const CollectionManager = ({ config }: { config: CollectionConfig }) => {
             {badge && (
               <span
                 className={`text-[10px] uppercase font-bold tracking-wide rounded-full px-2 py-0.5 shrink-0 ${
-                  badge.tone === "red" ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-600"
+                  badge.tone === "red" ? "bg-destructive/10 text-destructive" : "bg-amber-500/10 text-amber-800"
                 }`}
               >
                 {badge.label}

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import {
-  ChevronDown, ChevronLeft, ChevronRight,
+  ChevronDown, ChevronLeft, ChevronRight, Pause, Play,
   MapPin, Clock, CalendarDays, ArrowRight, Newspaper, Briefcase, Building2, Calculator, MessageCircle, Map as MapIcon, Car,
 } from "lucide-react";
 import heroBg from "@/assets/hero-bg.jpg";
@@ -28,6 +28,12 @@ const slideBg = (slide: Slide) => (slide.kind === "brand" ? heroBg : slide.data.
 const HeroSection = () => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // WCAG 2.2.2: a visible control stops the rotation for good (hover/focus
+  // pausing alone does not help touch users). Visitors who ask the OS for
+  // reduced motion start with it stopped.
+  const [stopped, setStopped] = useState(
+    () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches,
+  );
 
   const { events } = useEvents();
   const { posts } = usePosts();
@@ -64,10 +70,10 @@ const HeroSection = () => {
 
   // Autoplay — pauses on hover/focus.
   useEffect(() => {
-    if (paused || count <= 1) return;
+    if (paused || stopped || count <= 1) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % count), AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [paused, count]);
+  }, [paused, stopped, count]);
 
   return (
     <section
@@ -102,6 +108,8 @@ const HeroSection = () => {
               active ? "opacity-100 z-[5]" : "opacity-0 z-0 pointer-events-none"
             }`}
             aria-hidden={!active}
+            // inert, not just aria-hidden: a hidden slide's links must not take focus.
+            {...(active ? {} : { inert: "" as unknown as boolean })}
           >
             {plain ? (
               // Whole flyer, centered (no crop), over a blurred fill of itself.
@@ -157,8 +165,16 @@ const HeroSection = () => {
         <ChevronRight size={22} />
       </button>
 
-      {/* Dots */}
+      {/* Pause / play + dots */}
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2.5">
+        <button
+          type="button"
+          onClick={() => setStopped((v) => !v)}
+          aria-label={stopped ? "Play slideshow" : "Pause slideshow"}
+          className="grid place-items-center w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-primary-foreground backdrop-blur border border-white/20 transition-colors mr-1"
+        >
+          {stopped ? <Play size={14} /> : <Pause size={14} />}
+        </button>
         {SLIDES.map((_, i) => (
           <button
             key={i}
@@ -175,7 +191,7 @@ const HeroSection = () => {
 
       {/* Scroll indicator */}
       <a href="#dashboard" className="absolute bottom-8 right-6 z-20 animate-float hidden md:block" aria-label="Scroll to content">
-        <ChevronDown className="text-primary-foreground/70" size={28} />
+        <ChevronDown className="text-primary-foreground" size={28} />
       </a>
     </section>
   );
@@ -216,7 +232,7 @@ const BrandSlide = ({ active }: { active: boolean }) => (
       className={`mx-auto w-full max-w-2xl h-auto mb-[50px] drop-shadow-2xl ${active ? "animate-fade-up" : ""}`}
     />
     <p
-      className={`text-lg md:text-xl text-primary-foreground/90 max-w-2xl mx-auto mb-10 font-light leading-relaxed ${active ? "animate-fade-up" : ""}`}
+      className={`text-lg md:text-xl text-primary-foreground max-w-2xl mx-auto mb-10 font-light leading-relaxed ${active ? "animate-fade-up" : ""}`}
       style={{ animationDelay: "0.2s" }}
     >
       Charging the nation toward a sustainable future through clean energy and
@@ -224,32 +240,32 @@ const BrandSlide = ({ active }: { active: boolean }) => (
     </p>
 
     <div className={`flex flex-col sm:flex-row sm:flex-wrap gap-4 justify-center ${active ? "animate-fade-up" : ""}`} style={{ animationDelay: "0.4s" }}>
-      <a href="#agent-chat">
-        <Button variant="hero" size="lg" className="text-base px-6 py-6 rounded-2xl">
+      <Button asChild variant="hero" size="lg" className="text-base px-6 py-6 rounded-2xl">
+        <a href="#agent-chat">
           <MessageCircle className="w-5 h-5" /> EV Advisor 24/7
-        </Button>
-      </a>
-      <Link to="/electricity-vs-gasoline">
-        <Button variant="heroOutline" size="lg" className="btn-cta-pulse text-base px-6 py-6 rounded-2xl bg-primary-foreground/5">
+        </a>
+      </Button>
+      <Button asChild variant="heroOutline" size="lg" className="btn-cta-pulse text-base px-6 py-6 rounded-2xl bg-primary-foreground/5">
+        <Link to="/electricity-vs-gasoline">
           <Calculator className="cta-icon-bob" />
           EV vs Gas Calculator
-        </Button>
-      </Link>
-      <Link to="/rebates-incentives">
-        <Button variant="green" size="lg" className="text-base px-6 py-6 rounded-2xl">
+        </Link>
+      </Button>
+      <Button asChild variant="green" size="lg" className="text-base px-6 py-6 rounded-2xl">
+        <Link to="/rebates-incentives">
           EV Incentives
-        </Button>
-      </Link>
-      <Link to="/range-map">
-        <Button size="lg" className="text-base px-6 py-6 rounded-2xl text-white shadow-lg bg-gradient-to-r from-teal-600 to-cyan-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+        </Link>
+      </Button>
+      <Button asChild size="lg" className="text-base px-6 py-6 rounded-2xl text-white shadow-lg bg-gradient-to-r from-teal-600 to-cyan-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+        <Link to="/range-map">
           <MapIcon className="w-5 h-5" /> EV Range Map
-        </Button>
-      </Link>
-      <Link to="/marketplace">
-        <Button size="lg" className="text-base px-6 py-6 rounded-2xl text-white shadow-lg bg-gradient-to-r from-orange-600 to-orange-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+        </Link>
+      </Button>
+      <Button asChild size="lg" className="text-base px-6 py-6 rounded-2xl text-white shadow-lg bg-gradient-to-r from-orange-600 to-orange-700 hover:shadow-xl hover:-translate-y-0.5 transition-all duration-300">
+        <Link to="/marketplace">
           <Car className="w-5 h-5" /> EV Marketplace
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </div>
   </div>
 );
@@ -278,16 +294,16 @@ const EventSlide = ({ event, plain }: { event: EventItem; plain?: boolean }) => 
         {event.title}
       </h2>
 
-      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-primary-foreground/90 text-sm md:text-base mb-7">
+      <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-primary-foreground text-sm md:text-base mb-7">
         <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {event.location}</span>
         <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {event.time}</span>
       </div>
 
-      <Link to={event.slug ? `/events/${event.slug}` : "/events"}>
-        <Button variant="green" size="lg" className="text-base px-8 py-6 rounded-2xl">
+      <Button asChild variant="green" size="lg" className="text-base px-8 py-6 rounded-2xl">
+        <Link to={event.slug ? `/events/${event.slug}` : "/events"}>
           {event.slug ? "View Event" : "View Events"} <ArrowRight className="w-4 h-4 ml-1" />
-        </Button>
-      </Link>
+        </Link>
+      </Button>
     </div>
   );
 };
@@ -304,17 +320,17 @@ const CareerSlide = ({ job }: { job: Job }) => (
       {job.title}
     </h2>
 
-    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-primary-foreground/90 text-sm md:text-base mb-7">
+    <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-primary-foreground text-sm md:text-base mb-7">
       <span className="flex items-center gap-1.5"><Building2 className="w-4 h-4" /> {job.company}</span>
       <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {job.location}</span>
       <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {job.type}</span>
     </div>
 
-    <Link to="/careers">
-      <Button variant="green" size="lg" className="text-base px-8 py-6 rounded-2xl">
+    <Button asChild variant="green" size="lg" className="text-base px-8 py-6 rounded-2xl">
+      <Link to="/careers">
         View Careers <ArrowRight className="w-4 h-4 ml-1" />
-      </Button>
-    </Link>
+      </Link>
+    </Button>
   </div>
 );
 
@@ -330,15 +346,15 @@ const ArticleSlide = ({ post }: { post: BlogPost }) => (
       {post.title}
     </h2>
 
-    <p className="text-primary-foreground/90 text-base md:text-lg max-w-2xl mx-auto mb-7 font-light leading-relaxed line-clamp-3">
+    <p className="text-primary-foreground text-base md:text-lg max-w-2xl mx-auto mb-7 font-light leading-relaxed line-clamp-3">
       {post.excerpt}
     </p>
 
-    <Link to={`/blog/${post.slug}`}>
-      <Button variant="hero" size="lg" className="text-base px-8 py-6 rounded-2xl">
+    <Button asChild variant="hero" size="lg" className="text-base px-8 py-6 rounded-2xl">
+      <Link to={`/blog/${post.slug}`}>
         Read Article <ArrowRight className="w-4 h-4 ml-1" />
-      </Button>
-    </Link>
+      </Link>
+    </Button>
   </div>
 );
 

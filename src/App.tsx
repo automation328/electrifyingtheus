@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import SkipLink from "@/components/SkipLink";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import ScrollToTop from "./components/ScrollToTop.tsx";
 import SeoRouteHead from "./components/SeoRouteHead.tsx";
@@ -94,6 +95,7 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
+        <SkipLink />
         <ScrollToTop />
         <SeoRouteHead />
         {/* Route-level title/description from og-data.ts; a page's own <SeoHead> overrides it. */}

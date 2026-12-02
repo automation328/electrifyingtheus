@@ -17,20 +17,23 @@
     --primary: 214 100% 36%;
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 145 45% 38%;
+    /* WCAG 1.4.3: darkened from 38% so green text and white-on-green both pass 4.5:1. */
+    --secondary: 145 55% 27%;
     --secondary-foreground: 0 0% 100%;
 
     --muted: 210 20% 96%;
-    --muted-foreground: 215 16% 47%;
+    /* WCAG 1.4.3: 47% measured 4.2:1 on the tinted glass backgrounds; 39% passes. */
+    --muted-foreground: 215 20% 35%;
 
-    --accent: 145 45% 38%;
+    --accent: 145 55% 27%;
     --accent-foreground: 0 0% 100%;
 
-    --destructive: 0 84% 60%;
+    --destructive: 0 75% 40%;
     --destructive-foreground: 0 0% 100%;
 
     --border: 214 20% 90%;
-    --input: 214 20% 90%;
+    /* WCAG 1.4.11: field borders need 3:1 against the page (90% was 1.2:1). */
+    --input: 215 14% 52%;
     --ring: 214 100% 36%;
 
     --radius: 0.75rem;
@@ -38,10 +41,10 @@
     --hero-overlay: 214 100% 36%;
     --glass-bg: 0 0% 100%;
     --stat-bg: 214 100% 36%;
-    --gradient-blue: linear-gradient(135deg, hsl(214, 100%, 36%), hsl(214, 100%, 50%));
-    --gradient-green: linear-gradient(135deg, hsl(145, 45%, 38%), hsl(145, 55%, 48%));
-    --gradient-hero: linear-gradient(135deg, hsl(214, 100%, 36%), hsl(145, 45%, 38%));
-    --gradient-hero-rev: linear-gradient(135deg, hsl(145, 45%, 38%), hsl(214, 100%, 42%));
+    --gradient-blue: linear-gradient(135deg, hsl(214, 100%, 36%), hsl(214, 100%, 44%));
+    --gradient-green: linear-gradient(135deg, hsl(145, 55%, 27%), hsl(145, 55%, 31%));
+    --gradient-hero: linear-gradient(135deg, hsl(214, 100%, 36%), hsl(145, 55%, 27%));
+    --gradient-hero-rev: linear-gradient(135deg, hsl(145, 55%, 27%), hsl(214, 100%, 42%));
     --shadow-card: 0 4px 24px -4px hsl(214 100% 36% / 0.08);
     --shadow-elevated: 0 12px 40px -8px hsl(214 100% 36% / 0.15);
 
@@ -265,6 +268,10 @@ html[data-theme="glass"] nav {
 
 /* Softer borders + airier radii for the glassy feel */
 html[data-theme="glass"] .border { border-color: rgba(255, 255, 255, 0.55); }
+/* ...but form fields must keep a visible boundary (WCAG 1.4.11, 3:1). The
+   footer's fields sit on blue and keep their own white border. */
+html[data-theme="glass"] :is(input, select, textarea, [role="combobox"]).border:not(footer *) { border-color: hsl(var(--input)); }
+html[data-theme="glass"] :is(input, select, textarea, [role="combobox"]).border:not(footer *):focus { border-color: hsl(var(--primary)); }
 html[data-theme="glass"] .rounded-2xl { border-radius: 1.25rem; }
 html[data-theme="glass"] .rounded-3xl { border-radius: 1.75rem; }
 
@@ -279,10 +286,10 @@ html[data-theme="glass"] .gradient-hero {
    All rules scoped under .evg so the rest of the site is untouched.
    ========================================================================= */
 .evg {
-  --ev: 145 60% 40%;     /* clean green */
+  --ev: 145 60% 27%;     /* clean green (WCAG 1.4.3: darkened for text) */
   --ev-2: 214 100% 44%;  /* electric blue */
-  --gas: 24 95% 53%;     /* gasoline amber */
-  --gas-2: 8 88% 52%;    /* ember */
+  --gas: 24 90% 40%;     /* gasoline amber (WCAG 1.4.3: darkened for text) */
+  --gas-2: 8 80% 42%;    /* ember */
   --ink: 215 30% 12%;
 }
 
@@ -427,11 +434,11 @@ html[data-theme="glass"] .gradient-hero {
   --term-bg: 210 40% 98%;       /* near-white base (input bar / console floor) */
   --term-surface: 0 0% 100%;    /* console white */
   --term-panel: 210 40% 97%;    /* light raised surface (bubbles, chips, input) */
-  --term-cyan: 184 76% 38%;     /* deeper electric teal — readable on white */
-  --term-green: 145 58% 40%;    /* brand green */
+  --term-cyan: 184 80% 28%;     /* deeper electric teal — readable on white */
+  --term-green: 145 58% 28%;    /* brand green (darkened: white text sits on it) */
   --term-blue: 214 100% 44%;    /* brand blue */
   --term-text: 215 28% 16%;     /* dark slate ink */
-  --term-muted: 215 16% 46%;    /* muted ink */
+  --term-muted: 215 18% 38%;    /* muted ink */
   --term-link: 188 92% 30%;     /* accessible teal link */
   --term-hairline: 215 30% 20%; /* for low-opacity borders/dots */
 }
@@ -826,3 +833,48 @@ iframe.skiptranslate,
 .goog-te-balloon-frame { display: none !important; }
 body { top: 0 !important; }
 .goog-text-highlight { background: none !important; box-shadow: none !important; }
+
+/* =========================================================================
+   ACCESSIBILITY (WCAG 2.1 AA) — global safety nets
+   ========================================================================= */
+
+/* 2.4.7 Focus Visible: many controls use `outline-none` for mouse users. Give
+   every keyboard-focused control a ring unless it already draws its own
+   (focus:ring / focus-visible:ring) or is a stretched card link, whose card
+   shows the ring via focus-within. */
+:is(a, button, input, select, textarea, summary, [tabindex]):focus-visible:not([class*="focus-visible:ring"]):not([class*="focus:ring"]):not([class*="after:inset-0"]) {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+/* On the blue/green gradient bands the brand-blue ring would vanish. */
+:is(footer, .gradient-primary, .gradient-hero, .gradient-hero-rev, .gradient-green) :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline-color: #fff;
+}
+
+/* 2.4.1 Bypass Blocks: "Skip to content" link, first stop on every page. */
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 1000;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 600;
+  transition: top 0.15s;
+}
+.skip-link:focus { top: 1rem; outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Honour the OS "reduce motion" setting everywhere (2.2.2 / 2.3.3 support). */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+/* The skip target is focused by script; it needs no ring of its own. */
+main[tabindex="-1"]:focus { outline: none; }

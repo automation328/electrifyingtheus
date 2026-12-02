@@ -147,7 +147,7 @@ const ListYourEvent = () => {
   };
 
   const inputCls =
-    "w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20";
+    "w-full rounded-xl border border-slate-500 bg-slate-50 px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20";
   const labelCls = "block text-xs font-medium text-foreground mb-1.5";
   const reqStar = <span className="text-primary">*</span>;
 
@@ -207,44 +207,44 @@ const ListYourEvent = () => {
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className={labelCls}>First name</label>
-                        <input className={inputCls} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" placeholder="Jane" />
+                        <label className={labelCls} htmlFor="f-firstName">First name</label>
+                        <input id="f-firstName" name="firstName" className={inputCls} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" placeholder="Jane" />
                       </div>
                       <div>
-                        <label className={labelCls}>Last name</label>
-                        <input className={inputCls} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" placeholder="Doe" />
+                        <label className={labelCls} htmlFor="f-lastName">Last name</label>
+                        <input id="f-lastName" name="lastName" className={inputCls} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" placeholder="Doe" />
                       </div>
                       <div>
-                        <label className={labelCls}>Email {reqStar}</label>
-                        <input type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="email" placeholder="jane@company.com" />
+                        <label className={labelCls} htmlFor="f-email">Email {reqStar}</label>
+                        <input id="f-email" name="email" aria-required="true" type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="email" placeholder="jane@company.com" />
                       </div>
                       <div>
-                        <label className={labelCls}>Mobile number</label>
-                        <input type="tel" className={inputCls} value={form.mobile} onChange={set("mobile")} autoComplete="tel" placeholder="(555) 123-4567" />
+                        <label className={labelCls} htmlFor="f-mobile">Mobile number</label>
+                        <input id="f-mobile" name="mobile" type="tel" className={inputCls} value={form.mobile} onChange={set("mobile")} autoComplete="tel" placeholder="(555) 123-4567" />
                       </div>
                       <div>
-                        <label className={labelCls}>City</label>
-                        <input className={inputCls} value={form.city} onChange={set("city")} autoComplete="address-level2" placeholder="Atlanta" />
+                        <label className={labelCls} htmlFor="f-city">City</label>
+                        <input id="f-city" name="city" className={inputCls} value={form.city} onChange={set("city")} autoComplete="address-level2" placeholder="Atlanta" />
                       </div>
                       <div>
-                        <label className={labelCls}>Zip code</label>
-                        <input className={inputCls} value={form.zip} onChange={set("zip")} autoComplete="postal-code" placeholder="30301" />
+                        <label className={labelCls} htmlFor="f-zip">Zip code</label>
+                        <input id="f-zip" name="zip" className={inputCls} value={form.zip} onChange={set("zip")} autoComplete="postal-code" placeholder="30301" />
                       </div>
                       <div>
-                        <label className={labelCls}>Title {reqStar}</label>
-                        <input className={inputCls} value={form.title} onChange={set("title")} autoComplete="organization-title" placeholder="Events Manager" />
+                        <label className={labelCls} htmlFor="f-title">Title {reqStar}</label>
+                        <input id="f-title" name="title" aria-required="true" className={inputCls} value={form.title} onChange={set("title")} autoComplete="organization-title" placeholder="Events Manager" />
                       </div>
                       <div>
-                        <label className={labelCls}>Company or organization {reqStar}</label>
-                        <input className={inputCls} value={form.company} onChange={set("company")} autoComplete="organization" placeholder="Acme Utilities" />
+                        <label className={labelCls} htmlFor="f-company">Company or organization {reqStar}</label>
+                        <input id="f-company" name="company" aria-required="true" className={inputCls} value={form.company} onChange={set("company")} autoComplete="organization" placeholder="Acme Utilities" />
                       </div>
                       <div>
-                        <label className={labelCls}>Department {reqStar}</label>
-                        <input className={inputCls} value={form.department} onChange={set("department")} placeholder="Marketing" />
+                        <label className={labelCls} htmlFor="f-department">Department {reqStar}</label>
+                        <input id="f-department" name="department" aria-required="true" className={inputCls} value={form.department} onChange={set("department")} placeholder="Marketing" />
                       </div>
                       <div>
-                        <label className={labelCls}>Industry {reqStar}</label>
-                        <input className={inputCls} value={form.industry} onChange={set("industry")} placeholder="Energy / Utilities" />
+                        <label className={labelCls} htmlFor="f-industry">Industry {reqStar}</label>
+                        <input id="f-industry" name="industry" aria-required="true" className={inputCls} value={form.industry} onChange={set("industry")} placeholder="Energy / Utilities" />
                       </div>
                     </div>
                   </section>
@@ -256,31 +256,31 @@ const ListYourEvent = () => {
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className={labelCls}>Event title {reqStar}</label>
-                        <input className={inputCls} value={form.eventTitle} onChange={set("eventTitle")} placeholder="EV Ride & Drive — Downtown" />
+                        <label className={labelCls} htmlFor="f-eventTitle">Event title {reqStar}</label>
+                        <input id="f-eventTitle" name="eventTitle" aria-required="true" className={inputCls} value={form.eventTitle} onChange={set("eventTitle")} placeholder="EV Ride & Drive — Downtown" />
                       </div>
                       <div>
-                        <label className={labelCls}>Event location / address {reqStar}</label>
-                        <input className={inputCls} value={form.eventLocation} onChange={set("eventLocation")} placeholder="123 Main St, Atlanta, GA" />
+                        <label className={labelCls} htmlFor="f-eventLocation">Event location / address {reqStar}</label>
+                        <input id="f-eventLocation" name="eventLocation" aria-required="true" className={inputCls} value={form.eventLocation} onChange={set("eventLocation")} placeholder="123 Main St, Atlanta, GA" />
                       </div>
                       <div>
-                        <label className={labelCls}>Event start date</label>
-                        <input type="date" className={inputCls} value={form.eventStartDate} onChange={set("eventStartDate")} />
+                        <label className={labelCls} htmlFor="f-eventStartDate">Event start date</label>
+                        <input id="f-eventStartDate" name="eventStartDate" type="date" className={inputCls} value={form.eventStartDate} onChange={set("eventStartDate")} />
                       </div>
                       <div>
-                        <label className={labelCls}>Event end date</label>
-                        <input type="date" className={inputCls} value={form.eventEndDate} onChange={set("eventEndDate")} />
+                        <label className={labelCls} htmlFor="f-eventEndDate">Event end date</label>
+                        <input id="f-eventEndDate" name="eventEndDate" type="date" className={inputCls} value={form.eventEndDate} onChange={set("eventEndDate")} />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className={labelCls}>Event time</label>
-                        <input type="text" className={inputCls} value={form.eventTime} onChange={set("eventTime")} placeholder="10:00 AM – 2:00 PM EST" />
+                        <label className={labelCls} htmlFor="f-eventTime">Event time</label>
+                        <input id="f-eventTime" name="eventTime" type="text" className={inputCls} value={form.eventTime} onChange={set("eventTime")} placeholder="10:00 AM – 2:00 PM EST" />
                       </div>
                     </div>
 
                     {/* Event format (radio cards) */}
                     <div className="mt-4">
-                      <label className={labelCls}>Event format {reqStar}</label>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                      <p id="f-eventFormat-label" className={labelCls}>Event format {reqStar}</p>
+                      <div role="group" aria-labelledby="f-eventFormat-label" className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         {FORMATS.map((f) => {
                           const active = eventFormat === f.value;
                           return (
@@ -288,6 +288,7 @@ const ListYourEvent = () => {
                               key={f.value}
                               type="button"
                               onClick={() => setEventFormat(f.value)}
+                              aria-pressed={active}
                               title={f.desc}
                               className={`flex flex-col items-center gap-1.5 rounded-xl border p-3 text-sm font-medium transition ${
                                 active
@@ -304,18 +305,18 @@ const ListYourEvent = () => {
                     </div>
 
                     <div className="mt-4">
-                      <label className={labelCls}>Event description {reqStar}</label>
-                      <textarea rows={5} className={`${inputCls} resize-y`} value={form.eventDescription} onChange={set("eventDescription")} placeholder="What is the event about? Who is it for? What can attendees expect?" />
+                      <label className={labelCls} htmlFor="f-eventDescription">Event description {reqStar}</label>
+                      <textarea id="f-eventDescription" name="eventDescription" aria-required="true" rows={5} className={`${inputCls} resize-y`} value={form.eventDescription} onChange={set("eventDescription")} placeholder="What is the event about? Who is it for? What can attendees expect?" />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-4">
                       <div>
-                        <label className={labelCls}>Event website / registration link {reqStar}</label>
-                        <input type="url" className={inputCls} value={form.eventWebsite} onChange={set("eventWebsite")} placeholder="https://example.com/register" />
+                        <label className={labelCls} htmlFor="f-eventWebsite">Event website / registration link {reqStar}</label>
+                        <input id="f-eventWebsite" name="eventWebsite" aria-required="true" type="url" className={inputCls} value={form.eventWebsite} onChange={set("eventWebsite")} placeholder="https://example.com/register" />
                       </div>
                       <div>
-                        <label className={labelCls}>Event venue or platform {reqStar}</label>
-                        <input className={inputCls} value={form.eventVenue} onChange={set("eventVenue")} placeholder="Georgia World Congress Center / Zoom" />
+                        <label className={labelCls} htmlFor="f-eventVenue">Event venue or platform {reqStar}</label>
+                        <input id="f-eventVenue" name="eventVenue" aria-required="true" className={inputCls} value={form.eventVenue} onChange={set("eventVenue")} placeholder="Georgia World Congress Center / Zoom" />
                       </div>
                     </div>
                   </section>
@@ -367,16 +368,17 @@ const ListYourEvent = () => {
                   {/* ── Permissions & consent ── */}
                   <section className="space-y-4">
                     <div>
-                      <label className={labelCls}>
+                      <p id="f-rightToShare-label" className={labelCls}>
                         I confirm I have the right to share this event and give permission to include it on our
                         public website and promotional materials {reqStar}
-                      </label>
-                      <div className="flex gap-2.5 mt-1">
+                      </p>
+                      <div role="group" aria-labelledby="f-rightToShare-label" className="flex gap-2.5 mt-1">
                         {(["Yes", "No"] as const).map((v) => (
                           <button
                             key={v}
                             type="button"
                             onClick={() => setRightToShare(v)}
+                            aria-pressed={rightToShare === v}
                             className={`px-5 py-2 rounded-xl border text-sm font-semibold transition ${
                               rightToShare === v
                                 ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20"
@@ -414,7 +416,7 @@ const ListYourEvent = () => {
                     </label>
                   </section>
 
-                  {error && <p className="text-sm text-red-500">{error}</p>}
+                  {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
                   <button
                     type="submit"

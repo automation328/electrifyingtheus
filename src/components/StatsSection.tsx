@@ -15,7 +15,7 @@ const stats = [
     category: "Sticker Cost",
     value: "$50,000+",
     label: "Average price of a new gas vehicle today",
-    trend: { icon: TrendingUp, text: "Rising yearly", tone: "text-red-500" },
+    trend: { icon: TrendingUp, text: "Rising yearly", tone: "text-red-600" },
     accent: "gradient-primary",
   },
   {
@@ -24,7 +24,7 @@ const stats = [
     value: "$4.44",
     sub: "avg · up to $6.04 / gal",
     label: "What a gallon of gas costs — and the highest in the U.S.",
-    trend: { icon: Activity, text: "Volatile", tone: "text-amber-500" },
+    trend: { icon: Activity, text: "Volatile", tone: "text-amber-800" },
     accent: "gradient-green",
   },
   {

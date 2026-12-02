@@ -367,7 +367,7 @@ const Assistant = () => {
     <div className={`term min-h-screen flex flex-col ${embed ? "bg-white" : "bg-gradient-to-b from-primary/5 via-background to-secondary/5"}`}>
       <div className="term-glow" aria-hidden />
       {!embed && <Navbar />}
-      <div className={`relative z-10 pb-16 flex-1 ${embed ? "pt-8" : "pt-28"}`}>
+      <main className={`relative z-10 pb-16 flex-1 ${embed ? "pt-8" : "pt-28"}`}>
         <div className="container px-4 max-w-3xl">
           {/* Back link */}
           {!embed && (
@@ -446,7 +446,7 @@ const Assistant = () => {
                         </div>
                       );
                     })()}
-                    {leadError && <p className="text-xs text-red-500 px-1">{leadError}</p>}
+                    {leadError && <p className="text-xs text-red-600 px-1">{leadError}</p>}
                     <button
                       type="submit"
                       className="w-full rounded-xl px-4 py-3 text-sm font-semibold text-white transition-all hover:brightness-110"
@@ -501,6 +501,7 @@ const Assistant = () => {
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
+                  aria-label="Message EVan, the EV advisor"
                   placeholder={lead ? "Ask me about EVs, Charging, Range, and more" : "enter your name + email above to start…"}
                   className={`flex-1 bg-transparent text-sm md:text-base outline-none py-2 placeholder:text-[hsl(var(--term-muted))] ${TXT}`}
                   disabled={loading || !lead}
@@ -574,7 +575,7 @@ const Assistant = () => {
             </a>
           </p>
         </div>
-      </div>
+      </main>
       {embed && (
         <div className="container px-4 max-w-3xl pb-8 text-center">
           <a href="https://electrifyingtheus.com/assistant" target="_blank" rel="noopener noreferrer"

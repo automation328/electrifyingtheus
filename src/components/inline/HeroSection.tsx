@@ -295,13 +295,13 @@ const HeroSection = ({
       {editing && ctx && (
         <>
           <div className="absolute top-20 right-4 z-30 hidden group-hover:flex items-center gap-0.5 rounded-lg bg-foreground/90 backdrop-blur px-1 py-0.5 shadow" contentEditable={false}>
-            <span className="px-2 text-[10px] font-semibold uppercase tracking-wide text-white/60">Hero</span>
-            <button type="button" className="p-1.5 rounded-md text-white/90 hover:bg-white/15" title="Hero settings" onClick={(e) => { e.stopPropagation(); ctx.setActive(HERO_ID); }}>
+            <span className="px-2 text-[10px] font-semibold uppercase tracking-wide text-white">Hero</span>
+            <button type="button" className="p-1.5 rounded-md text-white hover:bg-white/15" title="Hero settings" onClick={(e) => { e.stopPropagation(); ctx.setActive(HERO_ID); }}>
               <SlidersHorizontal className="w-3.5 h-3.5" />
             </button>
             <button
               type="button"
-              className="p-1.5 rounded-md text-white/90 hover:bg-red-500/60"
+              className="p-1.5 rounded-md text-white hover:bg-red-500/60"
               title="Delete hero section"
               onClick={(e) => { e.stopPropagation(); ctx.set("hero", { ...(hero ?? {}), hidden: true }); ctx.setActive(null); }}
             >

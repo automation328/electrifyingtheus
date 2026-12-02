@@ -25,7 +25,7 @@ const TONES: Record<Tone, { heading: string; icon: string; name: string; org: st
     heading: "text-sm text-primary-foreground",
     icon: "text-primary-foreground",
     name: "text-sm text-primary-foreground",
-    org: "block text-xs text-primary-foreground/80",
+    org: "block text-xs text-primary-foreground",
     dot: "bg-white/70",
     pill: "bg-white/20 text-primary-foreground",
   },

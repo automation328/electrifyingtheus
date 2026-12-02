@@ -226,7 +226,7 @@ const ContentPageLayout = ({
                   <span className="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white/90 shadow-lg">
                     <Icon className="w-4.5 h-4.5 text-primary" strokeWidth={2.2} />
                   </span>
-                  <span className="brief-mono text-[11px] font-semibold text-foreground/70" style={heroL.ink ? { color: heroL.ink } : undefined}>
+                  <span className="brief-mono text-[11px] font-semibold text-muted-foreground" style={heroL.ink ? { color: heroL.ink } : undefined}>
                     <Editable path="kicker">{kicker ?? badge}</Editable>
                   </span>
                 </div>
@@ -257,7 +257,7 @@ const ContentPageLayout = ({
 
               {!hideMeta && !hero?.hideMeta && (
                 <div
-                  className={`flex flex-wrap items-center gap-x-6 gap-y-2 mt-7 brief-mono text-[11px] text-foreground/60 animate-fade-up ${heroL.rowClass}`}
+                  className={`flex flex-wrap items-center gap-x-6 gap-y-2 mt-7 brief-mono text-[11px] text-muted-foreground animate-fade-up ${heroL.rowClass}`}
                   style={{ animationDelay: "0.28s", ...(heroL.ink ? { color: heroL.ink } : {}) }}
                 >
                   <span>{badge}</span>
@@ -302,9 +302,9 @@ const ContentPageLayout = ({
             {statsCta && (
               <div className="mt-5 flex justify-center brief-reveal">
                 <Link to={statsCta.to}>
-                  <button className="inline-flex items-center gap-2 gradient-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl shadow-card hover:opacity-90 transition-opacity">
+                  <span className="inline-flex items-center gap-2 gradient-primary text-primary-foreground font-semibold px-6 py-3 rounded-xl shadow-card hover:opacity-90 transition-opacity">
                     <Calculator className="w-5 h-5" /> {statsCta.label} <ArrowRight className="w-5 h-5" />
-                  </button>
+                  </span>
                 </Link>
               </div>
             )}
@@ -370,7 +370,7 @@ const ContentPageLayout = ({
                     </span>
                   </span>
                   <span className="absolute bottom-5 left-5 right-5 text-left">
-                    <span className="brief-mono text-[10px] text-white/70">Now playing</span>
+                    <span className="brief-mono text-[10px] text-white">Now playing</span>
                     <span className="block font-brief text-lg md:text-2xl text-white mt-1 leading-tight">
                       {video.title}
                     </span>
@@ -398,9 +398,9 @@ const ContentPageLayout = ({
             {extraCta && (
               <div className="mt-6 flex justify-center brief-reveal">
                 <Link to={extraCta.to}>
-                  <button className="inline-flex items-center gap-2 gradient-primary text-primary-foreground font-semibold px-7 py-3.5 rounded-xl shadow-card hover:opacity-90 transition-opacity">
+                  <span className="inline-flex items-center gap-2 gradient-primary text-primary-foreground font-semibold px-7 py-3.5 rounded-xl shadow-card hover:opacity-90 transition-opacity">
                     {extraCta.label} <ArrowRight className="w-5 h-5" />
-                  </button>
+                  </span>
                 </Link>
               </div>
             )}
@@ -441,10 +441,10 @@ const ContentPageLayout = ({
             <section className={`brief-reveal ${editing ? "group relative rounded-xl ring-1 ring-transparent hover:ring-primary/30 transition p-2 -m-2" : ""}`}>
               {editing && (
                 <div className="absolute -top-3 right-2 z-20 hidden group-hover:flex items-center gap-0.5 rounded-lg bg-foreground/90 backdrop-blur px-1 py-0.5 shadow" contentEditable={false}>
-                  <button onClick={() => sectionOp(i, "up")} disabled={i === 0} className="p-1.5 rounded-md text-white/90 hover:bg-white/15 disabled:opacity-30" title="Move section up"><ArrowUp className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => sectionOp(i, "down")} disabled={i === sections.length - 1} className="p-1.5 rounded-md text-white/90 hover:bg-white/15 disabled:opacity-30" title="Move section down"><ArrowDown className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => sectionOp(i, "dup")} className="p-1.5 rounded-md text-white/90 hover:bg-white/15" title="Duplicate section"><Copy className="w-3.5 h-3.5" /></button>
-                  <button onClick={() => sectionOp(i, "del")} className="p-1.5 rounded-md text-white/90 hover:bg-red-500/60" title="Delete section"><Trash2 className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => sectionOp(i, "up")} disabled={i === 0} className="p-1.5 rounded-md text-white hover:bg-white/15 disabled:opacity-30" title="Move section up"><ArrowUp className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => sectionOp(i, "down")} disabled={i === sections.length - 1} className="p-1.5 rounded-md text-white hover:bg-white/15 disabled:opacity-30" title="Move section down"><ArrowDown className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => sectionOp(i, "dup")} className="p-1.5 rounded-md text-white hover:bg-white/15" title="Duplicate section"><Copy className="w-3.5 h-3.5" /></button>
+                  <button onClick={() => sectionOp(i, "del")} className="p-1.5 rounded-md text-white hover:bg-red-500/60" title="Delete section"><Trash2 className="w-3.5 h-3.5" /></button>
                 </div>
               )}
               <div className="flex items-baseline gap-4 mb-4">
@@ -542,7 +542,7 @@ const ContentPageLayout = ({
                   <EditableImage path={`gallery.${i}.src`} src={shot.src} alt={shot.caption} className="w-full h-full object-cover" loading="lazy" />
                   <span className="absolute inset-0 bg-gradient-to-t from-foreground/75 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" aria-hidden />
                   <figcaption className="absolute bottom-0 left-0 right-0 p-3 md:p-4 translate-y-1 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500">
-                    <span className="brief-mono text-[10px] text-white/70 block mb-0.5">
+                    <span className="brief-mono text-[10px] text-white block mb-0.5">
                       {String(i + 1).padStart(2, "0")} /{String(gallery.length).padStart(2, "0")}
                     </span>
                     <span className="text-sm text-white font-medium leading-snug">{shot.caption}</span>
@@ -568,7 +568,7 @@ const ContentPageLayout = ({
                       <c.icon className="h-5 w-5 text-white" />
                     </span>
                     <h3 className="mb-1.5 font-display text-lg font-bold leading-snug">{c.title}</h3>
-                    <p className="mb-5 flex-1 text-sm leading-snug text-white/85">{c.desc}</p>
+                    <p className="mb-5 flex-1 text-sm leading-snug text-white">{c.desc}</p>
                     <span className="inline-flex items-center gap-1.5 self-start rounded-xl bg-white px-4 py-2 text-sm font-semibold text-foreground transition-all group-hover:gap-2.5">
                       Open <ArrowRight className="h-4 w-4" />
                     </span>
@@ -619,21 +619,21 @@ const ContentPageLayout = ({
           <div className="brief-reveal relative overflow-hidden rounded-3xl gradient-hero p-8 md:p-12 text-center text-primary-foreground">
             <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.4), transparent 45%)" }} aria-hidden />
             <div className="relative z-10">
-              <span className="brief-mono text-[11px] text-primary-foreground/80">Your move</span>
+              <span className="brief-mono text-[11px] text-primary-foreground">Your move</span>
               <h2 className="font-brief text-3xl md:text-4xl mt-3 mb-3">Ready to make the switch?</h2>
-              <p className="text-primary-foreground/90 mb-7 max-w-xl mx-auto">
+              <p className="text-primary-foreground mb-7 max-w-xl mx-auto">
                 See what you'd save with an EV, or explore the incentives available in your area.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center">
                 <Link to="/electricity-vs-gasoline">
-                  <button className="inline-flex items-center gap-1.5 bg-primary-foreground text-primary font-semibold px-6 py-3 rounded-xl hover:opacity-90 transition-opacity">
+                  <span className="inline-flex items-center gap-1.5 bg-primary-foreground text-primary font-semibold px-6 py-3 rounded-xl hover:opacity-90 transition-opacity">
                     Open the cost calculator <ArrowRight className="w-5 h-5" />
-                  </button>
+                  </span>
                 </Link>
                 <Link to="/rebates-incentives">
-                  <button className="inline-flex items-center gap-1.5 border border-primary-foreground/40 text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:bg-primary-foreground/10 transition-colors">
+                  <span className="inline-flex items-center gap-1.5 border border-primary-foreground/40 text-primary-foreground font-semibold px-6 py-3 rounded-xl hover:bg-primary-foreground/10 transition-colors">
                     Find incentives near you <ArrowRight className="w-5 h-5" />
-                  </button>
+                  </span>
                 </Link>
               </div>
             </div>

@@ -20,6 +20,7 @@ const Index = () => {
       <Navbar />
       {/* The hero rotates events, jobs and articles, none of which is the page's
           topic, so the page heading is for screen readers and search engines. */}
+      <main>
       <h1 className="sr-only">Electrifying the US: EV savings, charging, incentives and events</h1>
       <HeroSection />
       <AboutSection />
@@ -31,6 +32,7 @@ const Index = () => {
       <MultimodalSection />
       <TCOCalculatorSection />
       <FeaturedEventsSection />
+      </main>
       <Footer />
     </div>
   );

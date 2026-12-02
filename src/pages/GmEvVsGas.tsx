@@ -52,8 +52,8 @@ import {
 // Hero image for a shared calculator result (share email + OG card).
 const CALCULATOR_SHARE_IMAGE = "/og/calculator.jpg";
 
-const EV_COLOR = "hsl(145, 55%, 42%)"; // green
-const GAS_COLOR = "#f97316"; // orange
+const EV_COLOR = "hsl(145, 55%, 28%)"; // green
+const GAS_COLOR = "#c2410c"; // orange
 // The $7,500 federal EV tax credit has ended — no purchase incentive is applied here.
 
 // Vehicle-class comparisons — each picks a real gas car and its class-matched EV
@@ -167,7 +167,7 @@ const SliderField = ({ label, display, value, onChange, min, max, step, source }
       </label>
       <span className="font-charge text-lg text-foreground">{display}</span>
     </div>
-    <Slider value={[value]} onValueChange={([v]) => onChange(v)} min={min} max={max} step={step} />
+    <Slider aria-label={label} value={[value]} onValueChange={([v]) => onChange(v)} min={min} max={max} step={step} />
   </div>
 );
 
@@ -177,7 +177,7 @@ const DOLLAR_OPTIONS = [25, 50, 100];
 const MATCH_META: Record<MatchLabel, { icon: LucideIcon; chip: string }> = {
   "Closest match": { icon: Sparkles, chip: "bg-primary/10 text-primary" },
   "Lowest total cost": { icon: CircleDollarSign, chip: "bg-secondary/10 text-secondary" },
-  "Best overall value": { icon: Award, chip: "bg-amber-500/10 text-amber-600" },
+  "Best overall value": { icon: Award, chip: "bg-amber-500/10 text-amber-800" },
 };
 
 // Baseline state (California presets) used as the default for URL (de)serialisation.
@@ -692,16 +692,16 @@ const GmEvVsGas = () => {
             </p>
 
             {/* Tale of the tape — national averages */}
-            <div className="evg-rise mt-8 inline-flex items-stretch rounded-3xl border border-border bg-card overflow-hidden shadow-elevated" style={{ animationDelay: "0.3s" }}>
-              <div className="flex items-center gap-4 px-8 py-6">
+            <div className="evg-rise mt-8 inline-flex flex-wrap justify-center max-w-full items-stretch rounded-3xl border border-border bg-card overflow-hidden shadow-elevated" style={{ animationDelay: "0.3s" }}>
+              <div className="flex items-center gap-4 px-5 sm:px-8 py-4 sm:py-6">
                 <Fuel className="w-8 h-8 md:w-9 md:h-9" style={{ color: GAS_COLOR }} />
                 <div className="text-left">
                   <div className="font-charge text-4xl md:text-5xl text-foreground leading-none">{currency(gasData?.national ?? NATIONAL_AVG.gasPricePerGallon, 2)}</div>
                   <div className="text-xs uppercase tracking-wider text-muted-foreground mt-1.5">per gallon · U.S. avg</div>
                 </div>
               </div>
-              <div className="w-px bg-border" />
-              <div className="flex items-center gap-4 px-8 py-6">
+              <div className="hidden sm:block w-px bg-border" />
+              <div className="flex items-center gap-4 px-5 sm:px-8 py-4 sm:py-6">
                 <Zap className="w-8 h-8 md:w-9 md:h-9" style={{ color: EV_COLOR }} />
                 <div className="text-left">
                   <div className="font-charge text-4xl md:text-5xl text-foreground leading-none">{NATIONAL_AVG.electricityCentsPerKwh.toFixed(1)}¢</div>
@@ -957,7 +957,7 @@ const GmEvVsGas = () => {
             <>
             {/* Thank-you intro — personalized with the captured first name. */}
             <div ref={resultsRef} className="mb-6 rounded-3xl border border-secondary/30 bg-secondary/5 p-5 md:p-6 flex items-start gap-3 scroll-mt-24">
-              <span className="grid place-items-center w-10 h-10 rounded-2xl bg-secondary/10 text-secondary shrink-0">
+              <span className="grid place-items-center w-10 h-10 rounded-2xl bg-secondary/10 text-green-800 shrink-0">
                 <Sparkles className="w-5 h-5" />
               </span>
               <div>
@@ -1016,7 +1016,7 @@ const GmEvVsGas = () => {
                       <div className="text-sm text-muted-foreground mb-2">{m.ev.rangeMi} mi range</div>
                       <p className="text-xs text-muted-foreground">{m.reason}</p>
                       {m.caveat && (
-                        <p className="text-[11px] text-amber-600 mt-1.5 flex items-center gap-1">
+                        <p className="text-[11px] text-amber-800 mt-1.5 flex items-center gap-1">
                           <Info className="w-3 h-3 shrink-0" /> {m.caveat}
                         </p>
                       )}
@@ -1181,7 +1181,7 @@ const GmEvVsGas = () => {
             <div className="rounded-3xl border border-border bg-card p-6 md:p-7 shadow-card mb-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3">
-                  <span className="grid place-items-center w-11 h-11 rounded-2xl bg-secondary/10 text-secondary shrink-0">
+                  <span className="grid place-items-center w-11 h-11 rounded-2xl bg-secondary/10 text-green-800 shrink-0">
                     <Gift className="w-5 h-5" />
                   </span>
                   <div>
@@ -1310,15 +1310,15 @@ const GmEvVsGas = () => {
                   <h2 className="font-charge text-2xl md:text-3xl text-primary-foreground mb-2">
                     Would you like to include this on your website?
                   </h2>
-                  <p className="text-primary-foreground/90 max-w-xl mx-auto mb-6">
+                  <p className="text-primary-foreground max-w-xl mx-auto mb-6">
                     Add the live GM&nbsp;EV&nbsp;vs&nbsp;Gas Calculator and EVan, your E-Mobility Advisor, to
                     your own site — kept in sync with our latest U.S. energy &amp; vehicle data automatically.
                   </p>
-                  <Link to="/contact-us">
-                    <Button className="rounded-xl bg-white text-primary font-semibold hover:bg-white/90">
+                  <Button asChild className="rounded-xl bg-white text-primary font-semibold hover:bg-white/90">
+                    <Link to="/contact-us">
                       <Sparkles className="w-4 h-4" /> Add this GM EV vs Gas Calculator to my site
-                    </Button>
-                  </Link>
+                    </Link>
+                  </Button>
                 </div>
               </div>
             )}
@@ -1376,7 +1376,7 @@ const GmEvVsGas = () => {
                     </div>
                   </div>
                   {calc.evCheaper && (
-                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-secondary bg-secondary/10 px-2.5 py-1 rounded-full">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-green-800 bg-secondary/10 px-2.5 py-1 rounded-full">
                       <Trophy className="w-3.5 h-3.5" /> Winner
                     </span>
                   )}
@@ -1457,7 +1457,7 @@ const GmEvVsGas = () => {
 
             {/* Source + freshness strip (§7) */}
             <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
-              <span className="font-semibold uppercase tracking-wider text-foreground/70">Sources</span>
+              <span className="font-semibold uppercase tracking-wider text-muted-foreground">Sources</span>
               <span className="inline-flex items-center gap-1">Gas <SourceChip src={gasSource} /></span>
               <span className="inline-flex items-center gap-1">Electricity <SourceChip src={SOURCES.electricity} /></span>
               <span className="inline-flex items-center gap-1">Public charging <SourceChip src={SOURCES.publicCharging} /></span>

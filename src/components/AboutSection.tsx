@@ -86,7 +86,7 @@ const AboutSection = () => {
                   key={f}
                   className="group flex items-center gap-3 rounded-2xl border border-border bg-card/70 p-3 backdrop-blur transition-all hover:-translate-y-0.5 hover:border-secondary/30 hover:shadow-card"
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/10 text-secondary transition-colors group-hover:bg-secondary group-hover:text-secondary-foreground">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-secondary/10 text-green-800 transition-colors group-hover:bg-secondary group-hover:text-green-800-foreground">
                     <Check className="h-4 w-4" />
                   </span>
                   <span className="text-sm font-medium leading-snug text-foreground">{f}</span>
@@ -110,7 +110,7 @@ const AboutSection = () => {
                 href="https://www.electrifyingmi.com/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex items-center gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 text-sm font-semibold text-secondary transition-colors hover:bg-secondary/15"
+                className="group inline-flex items-center gap-2 rounded-xl bg-secondary/10 px-5 py-2.5 text-sm font-semibold text-green-800 transition-colors hover:bg-secondary/15"
               >
                 Electrifying Michigan
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />

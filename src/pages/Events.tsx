@@ -175,7 +175,7 @@ const Events = () => {
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/5 via-primary/5 to-transparent" aria-hidden />
           <div className="container relative z-10 px-4 max-w-5xl">
             <div className="text-center max-w-3xl mx-auto">
-              <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4 animate-fade-up">
+              <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4 animate-fade-up">
                 Events
               </span>
               <h1 className="text-4xl md:text-6xl font-bold font-display text-foreground mb-4 animate-fade-up" style={{ animationDelay: "0.08s" }}>
@@ -223,7 +223,7 @@ const Events = () => {
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="e.g. Atlanta, 30301, or Online"
                     aria-label="Search events by ZIP or area"
-                    className="w-full rounded-xl border border-slate-300 bg-slate-50 pl-10 pr-3 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+                    className="w-full rounded-xl border border-slate-500 bg-slate-50 pl-10 pr-3 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                   />
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">{filtered.length} event{filtered.length === 1 ? "" : "s"} match.</p>
@@ -251,7 +251,7 @@ const Events = () => {
                       onChange={(e) => setAlertArea(e.target.value)}
                       placeholder="ZIP or area"
                       aria-label="Your ZIP or area"
-                      className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+                      className="rounded-xl border border-slate-500 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                     />
                     <input
                       value={alertEmail}
@@ -259,14 +259,14 @@ const Events = () => {
                       type="email"
                       placeholder="you@email.com"
                       aria-label="Email for event alerts"
-                      className="rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+                      className="rounded-xl border border-slate-500 bg-slate-50 px-3.5 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                     />
                     <button type="submit" className="sm:col-span-2 inline-flex items-center justify-center gap-2 gradient-primary text-primary-foreground font-semibold text-sm px-5 py-3 rounded-xl hover:opacity-90 transition">
                       Notify me <ArrowRight className="w-4 h-4" />
                     </button>
                   </form>
                 )}
-                {alertErr && <p className="text-sm text-red-500 mt-2">{alertErr}</p>}
+                {alertErr && <p className="text-sm text-red-600 mt-2">{alertErr}</p>}
               </div>
             </div>
             </div>
@@ -335,9 +335,9 @@ const Events = () => {
                       <h3 className="text-lg font-bold font-display leading-snug mb-3">{eventDisplayTitle(e)}</h3>
                       <div className="flex flex-wrap items-center gap-2 mb-3">
                         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-semibold"><MapPin className="w-3.5 h-3.5" /> {eventLocationPin(e) || e.location}</span>
-                        <span className="inline-flex items-center gap-1.5 text-xs text-primary-foreground/90"><Clock className="w-3.5 h-3.5" /> {e.time}</span>
+                        <span className="inline-flex items-center gap-1.5 text-xs text-primary-foreground"><Clock className="w-3.5 h-3.5" /> {e.time}</span>
                       </div>
-                      <p className="text-sm text-primary-foreground/90 mb-4">{descriptionPreview(intro)}</p>
+                      <p className="text-sm text-primary-foreground mb-4">{descriptionPreview(intro)}</p>
                       <EventSpeakers speakers={speakers} tone="gradient" className="mb-4" />
                       <FeaturedActions e={e} />
                     </div>

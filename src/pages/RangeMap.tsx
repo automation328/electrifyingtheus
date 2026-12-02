@@ -233,7 +233,7 @@ const RangeMap = () => {
                 />
               </div>
               <label className={`flex items-center gap-2.5 h-12 px-4 rounded-xl border-2 text-sm font-semibold cursor-pointer shrink-0 transition ${deepCold ? "border-[#0e7490]/40 bg-[#0e7490]/10 text-[#0e7490]" : "border-primary/20 bg-card text-foreground hover:border-primary/50"}`}>
-                <Switch checked={deepCold} onCheckedChange={setDeepCold} />
+                <Switch checked={deepCold} onCheckedChange={setDeepCold} aria-label="Show Cold Weather Range" />
                 <Snowflake className="w-4 h-4" aria-hidden />
                 Show Cold Weather Range
               </label>

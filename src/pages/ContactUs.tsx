@@ -106,7 +106,7 @@ const ContactUs = () => {
 
               <div className="rounded-2xl gradient-hero text-primary-foreground p-5">
                 <p className="font-display font-bold flex items-center gap-2"><MessageSquare className="w-4 h-4" /> Prefer to chat?</p>
-                <p className="text-sm text-primary-foreground/90 mt-1 mb-3">Ask EVan, our E-Mobility Advisor, anything about EVs.</p>
+                <p className="text-sm text-primary-foreground mt-1 mb-3">Ask EVan, our E-Mobility Advisor, anything about EVs.</p>
                 <Link to="/assistant" className="inline-flex items-center gap-2 bg-primary-foreground text-primary font-semibold text-sm px-4 py-2 rounded-lg hover:opacity-90 transition">
                   Talk to EVan <ArrowRight className="w-4 h-4" />
                 </Link>
@@ -139,7 +139,7 @@ const ContactUs = () => {
                       </FloatingSelect>
                       <FloatingTextarea id="c-message" label="Message" required icon={MessageSquare} className="sm:col-span-2" rows={5} value={form.message} onChange={set("message")} />
 
-                      {error && <p className="sm:col-span-2 text-sm text-red-500">{error}</p>}
+                      {error && <p role="alert" className="sm:col-span-2 text-sm text-red-600">{error}</p>}
 
                       <button
                         type="submit"

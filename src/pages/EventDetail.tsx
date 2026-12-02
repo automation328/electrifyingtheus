@@ -310,7 +310,7 @@ const EventDetail = () => {
 
           {/* Details — flows beside the floated poster, then under it. */}
           <div className="animate-fade-up" style={{ animationDelay: "0.08s" }}>
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4">
               <Tag className="w-4 h-4" /> {event.type}
             </span>
 
@@ -367,7 +367,7 @@ const EventDetail = () => {
                 className="inline-flex items-center gap-2 gradient-primary text-primary-foreground font-semibold px-5 py-3 rounded-xl shadow-card hover:opacity-90 transition"
               />
               <Link to="/list-your-event"
-                className="inline-flex items-center gap-2 bg-green-600 text-white font-semibold px-5 py-3 rounded-xl shadow-card hover:bg-green-700 transition">
+                className="inline-flex items-center gap-2 bg-green-700 text-white font-semibold px-5 py-3 rounded-xl shadow-card hover:bg-green-800 transition">
                 <Megaphone className="w-5 h-5" /> List Your Event
               </Link>
               <Link to="/events"
@@ -423,7 +423,7 @@ const EventDetail = () => {
         {/* Register band */}
         <div className="mt-8 rounded-3xl gradient-hero p-8 md:p-10 text-center text-primary-foreground">
           <h2 className="text-2xl md:text-3xl font-bold font-display mb-3">Save your spot</h2>
-          <p className="text-primary-foreground/90 mb-6 max-w-xl mx-auto">
+          <p className="text-primary-foreground mb-6 max-w-xl mx-auto">
             {event.time} · {event.location}. Register and we'll make sure you have the details.
           </p>
           <RegisterCta

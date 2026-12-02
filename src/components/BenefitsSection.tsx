@@ -50,7 +50,7 @@ const BenefitsSection = () => {
     <section id="benefits" className="py-20 md:py-28">
       <div className="container">
         <div className="text-center mb-16">
-          <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4">
             Why Go Electric?
           </span>
           <h2 className="text-3xl md:text-5xl font-bold font-display text-foreground mb-4">
@@ -72,10 +72,10 @@ const BenefitsSection = () => {
                 <h3 className="text-xl font-bold font-display text-primary-foreground mb-3">
                   {b.title}
                 </h3>
-                <p className="text-primary-foreground/85 text-sm leading-relaxed mb-4">
+                <p className="text-primary-foreground text-sm leading-relaxed mb-4">
                   {b.desc}
                 </p>
-                <span className="text-primary-foreground/90 text-sm font-semibold group-hover:underline">
+                <span className="text-primary-foreground text-sm font-semibold group-hover:underline">
                   Learn More →
                 </span>
               </div>

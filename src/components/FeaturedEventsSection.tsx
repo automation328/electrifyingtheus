@@ -39,7 +39,7 @@ const FeaturedEventsSection = () => {
       <div className="container">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
           <div>
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4">
               <CalendarDays className="w-3.5 h-3.5" /> Events &amp; News
             </span>
             <h2 className="text-3xl md:text-5xl font-bold font-display text-foreground">
@@ -56,7 +56,9 @@ const FeaturedEventsSection = () => {
 
         {/* Featured Events (left) + Featured News (right), side by side */}
         <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-start">
-        <div>
+        {/* min-w-0: grid items otherwise refuse to shrink below their content
+            and the page scrolls sideways on narrow screens (WCAG 1.4.10). */}
+        <div className="min-w-0">
         <div className="flex items-center gap-2 mb-5">
           <CalendarDays className="w-5 h-5 text-secondary" />
           <h3 className="text-xl md:text-2xl font-bold font-display text-foreground">Featured Events</h3>
@@ -66,10 +68,9 @@ const FeaturedEventsSection = () => {
             // Blue↔green hero gradient bodies, alternating direction (matches the reference cards).
             const body = i % 2 === 0 ? "gradient-hero" : "gradient-hero-rev";
             return (
-              <Link
-                to={e.slug ? `/events/${e.slug}` : "/events"}
+              <div
                 key={e.title}
-                className={`group flex flex-col ${CARD_H} rounded-3xl overflow-hidden shadow-card hover:shadow-xl hover:-translate-y-1 transition-all animate-fade-up`}
+                className={`group relative flex flex-col ${CARD_H} rounded-3xl overflow-hidden shadow-card hover:shadow-xl hover:-translate-y-1 focus-within:ring-2 focus-within:ring-ring transition-all animate-fade-up`}
                 style={{ animationDelay: `${i * 0.08}s` }}
               >
                 {/* Poster image with date badge + featured flag overlaid */}
@@ -79,7 +80,7 @@ const FeaturedEventsSection = () => {
                   <img src={e.image} alt="" aria-hidden loading="lazy" className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-70" />
                   <img
                     src={e.image}
-                    alt={e.title}
+                    alt=""
                     loading="lazy"
                     className="relative w-full h-full object-contain transition-transform duration-500 group-hover:scale-105"
                   />
@@ -93,7 +94,7 @@ const FeaturedEventsSection = () => {
                       <Star className="w-3 h-3 text-secondary" fill="currentColor" /> Featured
                     </span>
                   )}
-                  <div className="absolute bottom-3 right-3">
+                  <div className="absolute bottom-3 right-3 z-10">
                     <ShareGate
                       url={e.slug ? `/events/${e.slug}` : "/events"}
                       title={e.title}
@@ -112,17 +113,20 @@ const FeaturedEventsSection = () => {
                 {/* Colored body */}
                 <div className={`${body} text-primary-foreground px-5 py-4 flex flex-col flex-1`}>
                   <span className="inline-block self-start px-2.5 py-0.5 rounded-full bg-white/20 text-[11px] font-semibold mb-2">{e.type}</span>
-                  <h3 className="text-lg font-bold font-display leading-snug mb-2 line-clamp-2">{e.title}</h3>
-                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary-foreground/90 mb-3">
+                  {/* Stretched link: whole card clickable, share button stays separate. */}
+                  <h3 className="text-lg font-bold font-display leading-snug mb-2 line-clamp-2">
+                    <Link to={e.slug ? `/events/${e.slug}` : "/events"} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{e.title}</Link>
+                  </h3>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-primary-foreground mb-3">
                     <span className="flex items-center gap-1.5"><MapPin className="w-4 h-4" /> {e.location}</span>
                     <span className="flex items-center gap-1.5"><Clock className="w-4 h-4" /> {e.time}</span>
                   </div>
-                  {e.description && <p className="text-sm text-primary-foreground/80 line-clamp-2 mb-3">{e.description}</p>}
+                  {e.description && <p className="text-sm text-primary-foreground line-clamp-2 mb-3">{e.description}</p>}
                   <span className="mt-auto inline-flex items-center justify-center gap-1.5 rounded-xl bg-white text-foreground text-sm font-bold py-2 transition-colors group-hover:bg-white/90">
                     More info <ArrowRight className="w-4 h-4" />
                   </span>
                 </div>
-              </Link>
+              </div>
             );
           })}
 
@@ -157,7 +161,7 @@ const FeaturedEventsSection = () => {
 
         {/* Featured News (right column) */}
         {newsCards.length > 0 && (
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-5">
               <div className="flex items-center gap-2">
                 <Newspaper className="w-5 h-5 text-primary" />
@@ -170,14 +174,13 @@ const FeaturedEventsSection = () => {
             <div className="space-y-6">
               {/* Lead story — large card */}
               {newsCards[0] && (
-                <Link
-                  to={`/blog/${newsCards[0].slug}`}
-                  className={`group flex flex-col ${CARD_H} rounded-3xl overflow-hidden bg-card border border-border shadow-card hover:shadow-xl hover:-translate-y-1 transition-all animate-fade-up`}
+                <div
+                  className={`group relative flex flex-col ${CARD_H} rounded-3xl overflow-hidden bg-card border border-border shadow-card hover:shadow-xl hover:-translate-y-1 focus-within:ring-2 focus-within:ring-ring transition-all animate-fade-up`}
                 >
                   <div className="relative h-56 overflow-hidden bg-muted shrink-0">
                     <img
                       src={newsCards[0].image}
-                      alt={newsCards[0].title}
+                      alt=""
                       loading="lazy"
                       className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     />
@@ -186,7 +189,7 @@ const FeaturedEventsSection = () => {
                         <Star className="w-3 h-3 text-secondary" fill="currentColor" /> Featured
                       </span>
                     )}
-                    <div className="absolute bottom-3 right-3">
+                    <div className="absolute bottom-3 right-3 z-10">
                       <ShareGate
                         url={`/blog/${newsCards[0].slug}`}
                         title={newsCards[0].title}
@@ -204,13 +207,13 @@ const FeaturedEventsSection = () => {
                       <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold">{newsCards[0].category}</span>
                       <span className="text-xs text-muted-foreground">{newsCards[0].date}</span>
                     </div>
-                    <h3 className="text-xl font-bold font-display text-foreground mb-2 leading-snug group-hover:text-primary transition-colors">{newsCards[0].title}</h3>
+                    <h3 className="text-xl font-bold font-display text-foreground mb-2 leading-snug group-hover:text-primary transition-colors"><Link to={`/blog/${newsCards[0].slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{newsCards[0].title}</Link></h3>
                     <p className="text-sm text-muted-foreground line-clamp-3 flex-1">{newsCards[0].excerpt}</p>
                     <span className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all">
                       Read article <ArrowRight className="w-4 h-4" />
                     </span>
                   </div>
-                </Link>
+                </div>
               )}
 
               {/* More stories — compact rows (thumbnail + headline) */}
@@ -251,7 +254,7 @@ const FeaturedEventsSection = () => {
                             <img src={n.image} alt="" loading="lazy" className="w-24 h-16 sm:w-28 sm:h-20 rounded-xl object-cover shrink-0 bg-muted" />
                           ) : (
                             <span className="w-24 h-16 sm:w-28 sm:h-20 rounded-xl shrink-0 gradient-primary grid place-items-center" aria-hidden>
-                              <Newspaper className="w-6 h-6 text-primary-foreground/60" />
+                              <Newspaper className="w-6 h-6 text-primary-foreground" />
                             </span>
                           )}
                           <div className="min-w-0 flex-1">

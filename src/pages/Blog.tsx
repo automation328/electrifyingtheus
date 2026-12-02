@@ -51,7 +51,7 @@ const Blog = () => {
               </div>
             </div>
             <div className="p-8">
-              <span className="inline-block px-3 py-1 rounded-full bg-secondary/10 text-secondary text-xs font-semibold mb-4">
+              <span className="inline-block px-3 py-1 rounded-full bg-secondary/10 text-green-800 text-xs font-semibold mb-4">
                 {featured.category}
               </span>
               <h2 className="text-2xl md:text-3xl font-bold font-display text-foreground mb-3 leading-snug group-hover:text-primary transition-colors">
@@ -95,7 +95,7 @@ const Blog = () => {
           {/* Newsletter CTA */}
           <div className="mt-16 rounded-3xl gradient-hero p-8 md:p-10 text-center text-primary-foreground">
             <h2 className="text-2xl md:text-3xl font-bold font-display mb-3">Never miss a story</h2>
-            <p className="text-primary-foreground/90 mb-6 max-w-xl mx-auto">
+            <p className="text-primary-foreground mb-6 max-w-xl mx-auto">
               Get EV news, guides, and event invites delivered to your inbox.
             </p>
             <Link to="/contact-us" className="inline-flex items-center gap-2 bg-primary-foreground text-primary font-semibold px-6 py-3 rounded-2xl hover:opacity-90 transition-opacity">

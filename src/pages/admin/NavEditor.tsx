@@ -108,7 +108,7 @@ const NavEditor = () => {
               {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />} Save navigation
             </button>
             <button onClick={() => update([...NAV_DEFAULT])} className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-4 py-2.5 text-sm font-medium text-foreground hover:bg-muted"><RotateCcw className="w-4 h-4" /> Reset to default</button>
-            {dirty && <span className="text-xs text-amber-600">Unsaved changes</span>}
+            {dirty && <span className="text-xs text-amber-800">Unsaved changes</span>}
           </div>
         </>
       )}

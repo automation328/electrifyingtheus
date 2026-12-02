@@ -13,7 +13,7 @@ const ICON =
   "pointer-events-none absolute left-4 top-[1.15rem] w-4 h-4 text-muted-foreground transition-colors peer-focus:text-primary z-10";
 
 const field = (hasIcon: boolean) =>
-  `peer w-full rounded-2xl border border-slate-200 bg-slate-50 ${hasIcon ? "pl-11" : "pl-4"} pr-4 pt-6 pb-2 text-[15px] text-foreground shadow-sm outline-none transition-all duration-200 placeholder-transparent hover:border-slate-300 focus:border-primary focus:bg-white focus:shadow-md focus:ring-4 focus:ring-primary/10`;
+  `peer w-full rounded-2xl border border-slate-500 bg-slate-50 ${hasIcon ? "pl-11" : "pl-4"} pr-4 pt-6 pb-2 text-[15px] text-foreground shadow-sm outline-none transition-all duration-200 placeholder-transparent hover:border-slate-600 focus:border-primary focus:bg-white focus:shadow-md focus:ring-4 focus:ring-primary/10`;
 
 const FLOAT =
   "top-2 text-[10px] font-semibold uppercase tracking-[0.12em] text-primary";
@@ -32,7 +32,7 @@ export function FloatingInput({
   return (
     <div className={`relative ${className}`}>
       {IconC && <IconC className={ICON} />}
-      <input id={id} placeholder=" " className={field(!!IconC)} {...rest} />
+      <input id={id} placeholder=" " aria-required={required || undefined} className={field(!!IconC)} {...rest} />
       <label htmlFor={id} className={`${label(!!IconC)} ${REST}`}>
         {lbl}{required && <span className="text-primary"> *</span>}
       </label>
@@ -46,7 +46,7 @@ export function FloatingTextarea({
   return (
     <div className={`relative ${className}`}>
       {IconC && <IconC className={`${ICON} top-5`} />}
-      <textarea id={id} rows={rows} placeholder=" " className={`${field(!!IconC)} resize-y leading-relaxed`} {...rest} />
+      <textarea id={id} rows={rows} placeholder=" " aria-required={required || undefined} className={`${field(!!IconC)} resize-y leading-relaxed`} {...rest} />
       <label htmlFor={id} className={`${label(!!IconC)} ${REST}`}>
         {lbl}{required && <span className="text-primary"> *</span>}
       </label>
@@ -62,7 +62,7 @@ export function FloatingSelect({
   return (
     <div className={`relative ${className}`}>
       {IconC && <IconC className={ICON} />}
-      <select id={id} className={`${field(!!IconC)} cursor-pointer appearance-none`} {...rest}>
+      <select id={id} aria-required={required || undefined} className={`${field(!!IconC)} cursor-pointer appearance-none`} {...rest}>
         {placeholder && <option value="" disabled>{placeholder}</option>}
         {children}
       </select>

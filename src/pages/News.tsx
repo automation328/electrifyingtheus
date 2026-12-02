@@ -48,7 +48,7 @@ const News = () => {
           {/* Blogs */}
           <section className="mb-16">
             <div className="mb-8">
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-3">
+              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-3">
                 <BookOpen className="w-3.5 h-3.5" /> Blogs
               </span>
               <h2 className="text-3xl md:text-4xl font-bold font-display text-foreground">
@@ -62,15 +62,14 @@ const News = () => {
               <CarouselContent className="-ml-6 pb-4">
               {posts.map((post, i) => (
                 <CarouselItem key={post.slug} className={SLIDE}>
-                <Link
-                  to={`/blog/${post.slug}`}
-                  className="group h-full rounded-3xl border border-border bg-card overflow-hidden shadow-card hover:shadow-xl transition-all flex flex-col animate-fade-up"
+                <div
+                  className="group relative h-full rounded-3xl border border-border bg-card overflow-hidden shadow-card hover:shadow-xl focus-within:ring-2 focus-within:ring-ring transition-all flex flex-col animate-fade-up"
                   style={{ animationDelay: `${(i % 6) * 0.07}s` }}
                 >
                   <div className="relative h-48 overflow-hidden bg-muted shrink-0">
-                    <img src={post.image} alt={post.title} loading="lazy"
+                    <img src={post.image} alt="" loading="lazy"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
-                    <div className="absolute top-3 right-3">
+                    <div className="absolute top-3 right-3 z-10">
                       <ShareGate
                         url={`/blog/${post.slug}`}
                         title={post.title}
@@ -93,14 +92,16 @@ const News = () => {
                       </span>
                     </div>
                     <h3 className="text-lg font-bold font-display text-foreground mb-2 leading-snug group-hover:text-primary transition-colors">
-                      {post.title}
+                      {/* Stretched link: the whole card is clickable, and the share
+                          button above stays its own control (no button inside a link). */}
+                      <Link to={`/blog/${post.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{post.title}</Link>
                     </h3>
                     <p className="text-sm text-muted-foreground line-clamp-3 flex-1">{post.excerpt}</p>
                     <span className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all">
                       Read article <ArrowRight className="w-4 h-4" />
                     </span>
                   </div>
-                </Link>
+                </div>
                 </CarouselItem>
               ))}
               </CarouselContent>
@@ -149,19 +150,16 @@ const News = () => {
                 <CarouselContent className="-ml-6 pb-4">
                 {items.map((p) => (
                   <CarouselItem key={p.slug} className={SLIDE}>
-                  <Link
-                    to={`/news/${p.slug}`}
-                    className="group h-full rounded-3xl border border-border bg-card overflow-hidden shadow-card hover:shadow-xl transition-all flex flex-col"
-                  >
+                  <div className="group relative h-full rounded-3xl border border-border bg-card overflow-hidden shadow-card hover:shadow-xl focus-within:ring-2 focus-within:ring-ring transition-all flex flex-col">
                     <div className="relative h-48 overflow-hidden bg-muted shrink-0">
                       {p.image ? (
-                        <img src={p.image} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
+                        <img src={p.image} alt="" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" loading="lazy" />
                       ) : (
                         <div className="w-full h-full gradient-primary flex items-center justify-center">
                           <Newspaper className="w-10 h-10 text-primary-foreground/40" />
                         </div>
                       )}
-                      <div className="absolute top-3 right-3">
+                      <div className="absolute top-3 right-3 z-10">
                         <ShareGate url={`/news/${p.slug}`} title={p.title} summary={p.source} description={p.excerpt} image={p.image ?? undefined} meta={`${p.source} · ${formatDate(p.pubDate)}`} formType="article-share" className={GREEN_SHARE} />
                       </div>
                     </div>
@@ -172,13 +170,13 @@ const News = () => {
                           <Calendar className="w-3.5 h-3.5" /> {formatDate(p.pubDate)}
                         </span>
                       </div>
-                      <h3 className="text-lg font-bold font-display text-foreground mb-2 leading-snug group-hover:text-primary transition-colors line-clamp-3">{p.title}</h3>
+                      <h3 className="text-lg font-bold font-display text-foreground mb-2 leading-snug group-hover:text-primary transition-colors line-clamp-3"><Link to={`/news/${p.slug}`} className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none">{p.title}</Link></h3>
                       <p className="text-sm text-muted-foreground line-clamp-3 flex-1">{p.excerpt}</p>
                       <span className="inline-flex items-center gap-1.5 mt-4 text-sm font-semibold text-primary group-hover:gap-2.5 transition-all">
                         Read the summary <ArrowRight className="w-4 h-4" />
                       </span>
                     </div>
-                  </Link>
+                  </div>
                   </CarouselItem>
                 ))}
                 </CarouselContent>

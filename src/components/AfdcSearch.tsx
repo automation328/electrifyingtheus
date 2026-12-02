@@ -172,7 +172,7 @@ const AfdcSearch = () => {
   return (
     <div className="container px-4 max-w-5xl mt-16">
       <div className="text-center max-w-2xl mx-auto mb-8">
-        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-3">
+        <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-3">
           <FileSearch className="w-4 h-4" /> Laws &amp; Incentives Database
         </span>
         <h2 className="text-2xl md:text-3xl font-bold font-display text-foreground mb-3">

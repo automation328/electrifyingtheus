@@ -140,7 +140,7 @@ const Calculator = () => {
   return (
     <div className="min-h-screen bg-background">
       {!embed && <Navbar />}
-      <div className={embed ? "pt-8 pb-12" : "pt-24 pb-16"}>
+      <main className={embed ? "pt-8 pb-12" : "pt-24 pb-16"}>
         <div className="container px-4 max-w-6xl">
           {/* Header */}
           <div className="mb-10">
@@ -280,6 +280,7 @@ const Calculator = () => {
                   <div>
                     <Label className="text-sm text-muted-foreground">Annual Mileage: {formatNumber(inputs.annualMileage)} mi</Label>
                     <Slider
+                      aria-label="Annual mileage"
                       value={[inputs.annualMileage]}
                       onValueChange={([v]) => updateInput("annualMileage", v)}
                       min={5000} max={40000} step={1000}
@@ -290,6 +291,7 @@ const Calculator = () => {
                   <div>
                     <Label className="text-sm text-muted-foreground">Ownership Period: {inputs.ownershipYears} years</Label>
                     <Slider
+                      aria-label="Ownership period in years"
                       value={[inputs.ownershipYears]}
                       onValueChange={([v]) => updateInput("ownershipYears", v)}
                       min={1} max={10} step={1}
@@ -353,6 +355,7 @@ const Calculator = () => {
                   <div>
                     <Label className="text-sm text-muted-foreground">Down Payment: {inputs.downPaymentPercent}%</Label>
                     <Slider
+                      aria-label="Down payment percent"
                       value={[inputs.downPaymentPercent]}
                       onValueChange={([v]) => updateInput("downPaymentPercent", v)}
                       min={0} max={100} step={5}
@@ -528,7 +531,7 @@ const Calculator = () => {
             </div>
           )}
         </div>
-      </div>
+      </main>
       {embed && (
         <div className="container px-4 max-w-6xl pb-8 text-center">
           <a href="https://electrifyingtheus.com/calculator" target="_blank" rel="noopener noreferrer"

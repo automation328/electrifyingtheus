@@ -31,7 +31,7 @@ const isValidEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
 
 // Transparent, white-outlined field on the blue footer.
 const fieldCls =
-  "w-full rounded-xl border border-white/30 bg-transparent pl-10 pr-3 py-3 text-sm text-white placeholder:text-white/60 outline-none transition focus:border-white focus:bg-white/10 focus:ring-2 focus:ring-white/25";
+  "w-full rounded-xl border border-white/70 bg-transparent pl-10 pr-3 py-3 text-sm text-white placeholder:text-white/80 outline-none transition focus:border-white focus:bg-white/10 focus:ring-2 focus:ring-white/25";
 
 const Footer = () => {
   const footer = useFooter();
@@ -72,12 +72,12 @@ const Footer = () => {
     full?: boolean; children: React.ReactNode;
   }) => (
     <div className={`relative ${full ? "sm:col-span-2" : ""}`}>
-      <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none z-10" />
+      <Icon className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white pointer-events-none z-10" />
       {children}
     </div>
   );
 
-  const navLink = "text-white/65 hover:text-white text-sm transition-colors footer-link";
+  const navLink = "text-white hover:text-white text-sm transition-colors footer-link";
 
   // Render a footer link: external → new tab, #anchor → plain <a>, route → <Link>.
   const renderLink = (link: FooterLink, cls: string) => {
@@ -96,12 +96,12 @@ const Footer = () => {
           {/* Brand + nav */}
           <div className="lg:col-span-7">
             <img src={logo} alt="Electrifying the US" className="h-16 w-auto mb-5" />
-            <p className="text-white/70 text-sm max-w-sm leading-relaxed mb-5">
+            <p className="text-white text-sm max-w-sm leading-relaxed mb-5">
               {footer.tagline}
             </p>
             <a
               href={`mailto:${footer.email}`}
-              className="inline-flex items-center gap-2 text-sm text-white/80 hover:text-white transition-colors footer-link mb-10"
+              className="inline-flex items-center gap-2 text-sm text-white hover:text-white transition-colors footer-link mb-10"
             >
               <Mail className="w-4 h-4" /> {footer.email}
             </a>
@@ -126,7 +126,7 @@ const Footer = () => {
             <h3 className="font-display font-bold text-2xl md:text-3xl text-white leading-tight mb-2">
               {footer.newsletterTitle}
             </h3>
-            <p className="text-white/70 text-sm mb-6 max-w-md">
+            <p className="text-white text-sm mb-6 max-w-md">
               {footer.newsletterText}
             </p>
 
@@ -136,7 +136,7 @@ const Footer = () => {
                   <CheckCircle2 className="w-8 h-8 text-white" />
                 </span>
                 <p className="font-display font-bold text-white text-xl">You're on the list!</p>
-                <p className="text-white/70 text-sm mt-1.5 max-w-xs">
+                <p className="text-white text-sm mt-1.5 max-w-xs">
                   Thanks, {form.firstName || "friend"}. We'll keep you posted on EV news and incentives.
                 </p>
               </div>
@@ -173,7 +173,7 @@ const Footer = () => {
 
                 <Field icon={Factory} full>
                   <select
-                    className={`${fieldCls} pr-10 appearance-none cursor-pointer ${form.industry ? "text-white" : "text-white/60"}`}
+                    className={`${fieldCls} pr-10 appearance-none cursor-pointer ${form.industry ? "text-white" : "text-white"}`}
                     value={form.industry}
                     onChange={set("industry")}
                     aria-label="Industry"
@@ -183,10 +183,10 @@ const Footer = () => {
                       <option key={i} value={i} className="text-slate-900">{i}</option>
                     ))}
                   </select>
-                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white/70 pointer-events-none" />
+                  <ChevronDown className="absolute right-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-white pointer-events-none" />
                 </Field>
 
-                {error && <p className="sm:col-span-2 text-sm text-red-200">{error}</p>}
+                {error && <p role="alert" className="sm:col-span-2 text-sm text-red-200">{error}</p>}
 
                 <button
                   type="submit"
@@ -200,7 +200,7 @@ const Footer = () => {
                   )}
                 </button>
 
-                <p className="sm:col-span-2 text-[11px] text-white/55 leading-relaxed">
+                <p className="sm:col-span-2 text-[11px] text-white leading-relaxed">
                   By subscribing you agree to receive updates from Electrifying the US. We never sell your data.
                 </p>
               </form>
@@ -210,11 +210,11 @@ const Footer = () => {
 
         {/* Bottom bar */}
         <div className="border-t border-white/15 mt-14 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-white/50 text-sm">
+          <p className="text-white text-sm">
             © {new Date().getFullYear()} Electrifying The US. All rights reserved.
           </p>
           <div className="flex items-center gap-6">
-            {footer.bottomLinks.map((l) => renderLink(l, "text-white/65 hover:text-white text-sm transition-colors footer-link"))}
+            {footer.bottomLinks.map((l) => renderLink(l, "text-white hover:text-white text-sm transition-colors footer-link"))}
           </div>
         </div>
       </div>

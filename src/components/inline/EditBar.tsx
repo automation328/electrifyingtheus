@@ -42,7 +42,7 @@ const EditBar = ({ editing, previewing, dirty, saving, canUndo, canRedo, canPubl
       ) : (
         <div className="flex items-center gap-1.5 rounded-full border border-border surface backdrop-blur px-2 py-2 shadow-elevated">
           <span className="flex items-center gap-1.5 pl-2 pr-1 text-xs text-muted-foreground">
-            <Circle className={`w-2 h-2 ${dirty ? "fill-amber-500 text-amber-500" : "fill-muted text-muted"}`} />
+            <Circle className={`w-2 h-2 ${dirty ? "fill-amber-500 text-amber-800" : "fill-muted text-muted"}`} />
             {dirty ? "Unsaved" : "Editing"}
           </span>
           <button onClick={onUndo} disabled={!canUndo || saving} className="p-2 rounded-full text-muted-foreground hover:bg-muted disabled:opacity-40" title="Undo"><Undo2 className="w-4 h-4" /></button>

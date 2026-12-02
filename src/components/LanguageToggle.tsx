@@ -8,7 +8,7 @@ const LanguageToggle = ({ solid }: { solid: boolean }) => {
 
   const base = "px-2 py-1 rounded-md text-xs font-semibold transition-colors";
   const on = solid ? "bg-primary text-primary-foreground" : "bg-primary-foreground text-primary";
-  const off = solid ? "text-foreground hover:bg-muted" : "text-primary-foreground/90 hover:bg-primary-foreground/10";
+  const off = solid ? "text-foreground hover:bg-muted" : "text-primary-foreground hover:bg-primary-foreground/10";
 
   return (
     <div

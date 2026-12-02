@@ -157,17 +157,17 @@ const TCOCalculatorSection = () => {
 
         {/* CTA */}
         <div className="text-center">
-          <Link to="/electricity-vs-gasoline">
-            <Button
+          <Button asChild
               variant="hero"
               size="lg"
               className="text-lg md:text-xl font-bold px-12 py-7 md:py-8 rounded-2xl gap-3 shadow-elevated ring-2 ring-primary/20 hover:scale-[1.03] transition-transform"
             >
+            <Link to="/electricity-vs-gasoline">
               <Calculator className="w-6 h-6" />
               Calculate Your Savings
               <ArrowRight className="w-6 h-6" />
-            </Button>
-          </Link>
+            </Link>
+          </Button>
           <p className="text-sm text-muted-foreground mt-4">Free • No signup required • U.S. data</p>
           <p className="text-xs text-muted-foreground mt-2">
             Powered by{" "}

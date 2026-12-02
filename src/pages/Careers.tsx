@@ -329,14 +329,14 @@ const Careers = () => {
                   type="email"
                   placeholder="you@email.com"
                   aria-label="Email for job alerts"
-                  className="flex-1 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
+                  className="flex-1 rounded-xl border border-slate-500 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20"
                 />
                 <button type="submit" className="inline-flex items-center justify-center gap-2 gradient-primary text-primary-foreground font-semibold text-sm px-5 py-3 rounded-xl hover:opacity-90 transition">
                   Subscribe <ArrowRight className="w-4 h-4" />
                 </button>
               </form>
             )}
-            {alertErr && <p className="text-sm text-red-500 mt-2">{alertErr}</p>}
+            {alertErr && <p className="text-sm text-red-600 mt-2">{alertErr}</p>}
           </div>
 
           {/* Employer tiers — Post a job */}
@@ -384,7 +384,7 @@ const Careers = () => {
             <h2 className="text-2xl md:text-3xl font-bold font-display mb-3">
               Would you, individually, or your company or organization, like to partner with us?
             </h2>
-            <p className="text-primary-foreground/90 mb-6 max-w-xl mx-auto">
+            <p className="text-primary-foreground mb-6 max-w-xl mx-auto">
               We collaborate with utilities, automakers, employers, labor, and community groups to grow the
               clean-mobility economy. Let's build something together.
             </p>
@@ -436,7 +436,7 @@ const Careers = () => {
                 autoComplete="email"
                 className="rounded-xl h-11"
               />
-              {applyErr && <p className="text-xs text-red-500">{applyErr}</p>}
+              {applyErr && <p className="text-xs text-red-600">{applyErr}</p>}
               <Button type="submit" variant="hero" size="lg" className="w-full rounded-xl">
                 Continue to apply <ArrowRight className="w-4 h-4" />
               </Button>

@@ -461,7 +461,7 @@ const CountdownView = ({ target, label, variant = "boxes" }: { target: string; l
     ) : variant === "minimal" ? (
       <div className="font-brief text-4xl md:text-5xl text-gradient-primary tabular-nums">{pad(d)}:{pad(h)}:{pad(m)}:{pad(s)}</div>
     ) : variant === "cards" ? (
-      <div className="flex flex-wrap justify-center gap-2 md:gap-3">{parts.map(([n, l]) => <div key={l} className="min-w-16 rounded-2xl gradient-hero text-white px-3 md:px-4 py-3 text-center shadow-card"><div className="font-brief text-3xl md:text-4xl tabular-nums">{pad(n)}</div><div className="text-[10px] uppercase tracking-wide text-white/80">{l}</div></div>)}</div>
+      <div className="flex flex-wrap justify-center gap-2 md:gap-3">{parts.map(([n, l]) => <div key={l} className="min-w-16 rounded-2xl gradient-hero text-white px-3 md:px-4 py-3 text-center shadow-card"><div className="font-brief text-3xl md:text-4xl tabular-nums">{pad(n)}</div><div className="text-[10px] uppercase tracking-wide text-white">{l}</div></div>)}</div>
     ) : (
       <div className="inline-flex gap-4 md:gap-6">{parts.map(([n, l]) => <div key={l} className="text-center"><div className="font-brief text-3xl md:text-4xl text-foreground tabular-nums">{pad(n)}</div><div className="text-[11px] uppercase tracking-wide text-muted-foreground">{l}</div></div>)}</div>
     );
@@ -526,11 +526,11 @@ const Lightbox = ({ images, index, onClose, onNav }: { images: NonNullable<PageB
   const arrow = "absolute top-1/2 -translate-y-1/2 p-2 rounded-full bg-white/10 text-white hover:bg-white/20";
   return (
     <div className="fixed inset-0 z-[200] bg-black/90 grid place-items-center p-4" role="dialog" aria-modal="true" onClick={onClose}>
-      <button className="absolute top-4 right-4 p-2 rounded-full text-white/80 hover:text-white hover:bg-white/10" onClick={onClose} aria-label="Close"><X className="w-6 h-6" /></button>
+      <button className="absolute top-4 right-4 p-2 rounded-full text-white hover:text-white hover:bg-white/10" onClick={onClose} aria-label="Close"><X className="w-6 h-6" /></button>
       {n > 1 && <button className={`${arrow} left-4`} aria-label="Previous" onClick={(e) => { e.stopPropagation(); onNav((index - 1 + n) % n); }}><ChevronLeft className="w-6 h-6" /></button>}
       <figure className="max-w-5xl" onClick={(e) => e.stopPropagation()}>
         <img src={img.src} alt={img.caption || ""} className="max-w-full max-h-[82vh] object-contain rounded-lg mx-auto" />
-        {img.caption && <figcaption className="text-center text-white/70 text-sm mt-3">{img.caption}</figcaption>}
+        {img.caption && <figcaption className="text-center text-white text-sm mt-3">{img.caption}</figcaption>}
         {n > 1 && <div className="text-center text-white/40 text-xs mt-1">{index + 1} / {n}</div>}
       </figure>
       {n > 1 && <button className={`${arrow} right-4`} aria-label="Next" onClick={(e) => { e.stopPropagation(); onNav((index + 1) % n); }}><ChevronRight className="w-6 h-6" /></button>}
@@ -636,7 +636,7 @@ const BlockBody = ({ block, ctx }: { block: PageBlock; ctx: InlineEditContextVal
       return (
         <div>
           <div className="relative aspect-video rounded-2xl overflow-hidden bg-foreground/90">
-            {block.videoId ? videoEmbed(block) : <div className="absolute inset-0 grid place-items-center text-white/70 text-sm">No video set</div>}
+            {block.videoId ? videoEmbed(block) : <div className="absolute inset-0 grid place-items-center text-white text-sm">No video set</div>}
             {editing && <button onClick={() => setVidOpen(true)} className="absolute top-2 right-2 z-10 inline-flex items-center gap-1.5 rounded-lg bg-black/70 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-black/85"><Film className="w-3.5 h-3.5" /> Change video</button>}
           </div>
           {vidOpen && (
@@ -950,7 +950,7 @@ const BlockBody = ({ block, ctx }: { block: PageBlock; ctx: InlineEditContextVal
           <div className="absolute inset-0 opacity-30" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, rgba(255,255,255,0.4), transparent 45%)" }} aria-hidden />
           <div className="relative z-10">
             <h2 className="font-brief text-3xl md:text-4xl mb-3"><RichText value={block.text ?? ""} onCommit={(v) => up({ text: v })} /></h2>
-            <p className="text-primary-foreground/90 mb-7 max-w-xl mx-auto"><RichText value={block.subtext ?? ""} onCommit={(v) => up({ subtext: v })} /></p>
+            <p className="text-primary-foreground mb-7 max-w-xl mx-auto"><RichText value={block.subtext ?? ""} onCommit={(v) => up({ subtext: v })} /></p>
             {editing ? (
               <div className="inline-flex flex-col items-center gap-1.5">
                 <span className="inline-flex items-center gap-1.5 bg-primary-foreground text-primary font-semibold px-6 py-3 rounded-xl">{block.buttonLabel || "Button"} <ArrowRight className="w-5 h-5" /></span>
@@ -1771,7 +1771,7 @@ const BlockActions = ({ block, ctx }: { block: PageBlock; ctx: InlineEditContext
 };
 
 const Toolbar = ({ block, ctx, onStyle, onDragHandle }: { block: PageBlock; ctx: InlineEditContextValue; onStyle: () => void; onDragHandle: (armed: boolean) => void }) => {
-  const btn = "p-1.5 rounded-md text-white/90 hover:bg-white/15";
+  const btn = "p-1.5 rounded-md text-white hover:bg-white/15";
   const setAlign = (a: PageBlock["align"]) => ctx.updateBlock(block.id, { align: a });
   const hasAlign = ALIGNABLE.has(block.type);
   const [styleClip, setStyleClip] = useState<BlockStyle | null>(() => readStyleClipboard());

@@ -264,7 +264,7 @@ const RebatesIncentives = () => {
               </Button>
             </div>
 
-            {error && <p className="text-sm text-destructive mt-3">{error}</p>}
+            {error && <p role="alert" className="text-sm text-destructive mt-3">{error}</p>}
 
             {/* Disclaimer — subtle, always open (matches the calculator card). */}
             <p className="text-[11px] leading-relaxed text-muted-foreground mt-6 pt-4 border-t border-border flex items-start gap-2">
@@ -454,24 +454,24 @@ const RebatesIncentives = () => {
         <div className="container px-4 max-w-5xl mt-16">
           <div className="rounded-3xl gradient-hero p-8 md:p-10 text-center text-primary-foreground">
             <h2 className="text-2xl md:text-3xl font-bold font-display mb-3">See what you'd actually save</h2>
-            <p className="text-primary-foreground/90 mb-6 max-w-xl mx-auto">
+            <p className="text-primary-foreground mb-6 max-w-xl mx-auto">
               Run your numbers with our cost calculator, then lock in the incentives above before they're gone.
             </p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a href="/electricity-vs-gasoline">
-                <Button variant="default" size="lg" className="bg-primary-foreground text-primary hover:opacity-90">
+              <Button asChild variant="default" size="lg" className="bg-primary-foreground text-primary hover:opacity-90">
+                <a href="/electricity-vs-gasoline">
                   Open the cost calculator <ArrowRight className="w-5 h-5 ml-1" />
-                </Button>
-              </a>
-              <a
+                </a>
+              </Button>
+              <Button asChild variant="hero" size="lg">
+                <a
                 href="https://afdc.energy.gov/laws/search"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <Button variant="hero" size="lg">
                   Search all incentives <ExternalLink className="w-4 h-4 ml-1" />
-                </Button>
-              </a>
+                </a>
+              </Button>
             </div>
           </div>
         </div>

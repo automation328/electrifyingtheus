@@ -315,9 +315,9 @@ function ProgramCard({ r, answers }: { r: Result; answers: Answers }) {
                 {r.clock.lines.map((l, i) => (
                   <li key={`${l.when}-${i}`} className="grid grid-cols-[6.5rem_1fr] gap-3 text-sm">
                     <span className={`font-mono text-xs tabular-nums pt-0.5 ${
-                      l.heat === "hot" ? "font-semibold text-amber-600"
+                      l.heat === "hot" ? "font-semibold text-amber-800"
                       : l.heat === "dead" ? "font-semibold text-red-600 line-through"
-                      : "text-foreground/70"}`}>
+                      : "text-muted-foreground"}`}>
                       {l.when}
                     </span>
                     <span className={l.heat === "dead" ? "text-red-600" : "text-muted-foreground"}>{l.what}</span>
@@ -391,14 +391,14 @@ function Verdict({ out }: { out: Evaluation }) {
   if (out.lead?.kind === "time" && out.lead.urgent) {
     return (
       <div className="rounded-2xl border border-amber-300 bg-amber-50 p-6 mb-5">
-        <p className="text-[0.68rem] font-bold uppercase tracking-widest text-amber-700 mb-2">Do this first</p>
+        <p className="text-[0.68rem] font-bold uppercase tracking-widest text-amber-800 mb-2">Do this first</p>
         <h2 className="font-display font-bold text-xl md:text-2xl text-foreground leading-snug text-balance mb-2">
           {out.lead.urgent.headline}
         </h2>
-        <p className="font-display font-bold text-5xl text-amber-600 tabular-nums leading-none mt-4">
+        <p className="font-display font-bold text-5xl text-amber-800 tabular-nums leading-none mt-4">
           {out.lead.urgent.count}
         </p>
-        <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-amber-700 mt-1.5">
+        <p className="text-[0.7rem] font-semibold uppercase tracking-wider text-amber-800 mt-1.5">
           {out.lead.urgent.unit}
         </p>
         {out.bestAmount > 0 && (
@@ -534,7 +534,7 @@ const RebateEligibility = () => {
           </span>
           <span className="ml-auto font-mono text-xs text-muted-foreground">
             rules checked {formatIsoDate(out.verifiedAt)}
-            {out.staleDays > 30 && <span className="text-amber-600 font-semibold"> · {out.staleDays} days ago</span>}
+            {out.staleDays > 30 && <span className="text-amber-800 font-semibold"> · {out.staleDays} days ago</span>}
           </span>
         </div>
       </div>

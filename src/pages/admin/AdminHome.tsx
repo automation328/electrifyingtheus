@@ -81,7 +81,7 @@ const actionMeta = (a: ActivityRow): { icon: typeof FilePen; label: string; tone
     case "update": return { icon: FilePen, label: "edited", tone: "text-foreground" };
     case "delete": return { icon: Trash2, label: "deleted", tone: "text-destructive" };
     case "publish": return { icon: Rocket, label: "published", tone: "text-primary" };
-    case "unpublish": return { icon: EyeOff, label: "unpublished", tone: "text-amber-600" };
+    case "unpublish": return { icon: EyeOff, label: "unpublished", tone: "text-amber-800" };
     case "user.add": return { icon: UserPlus, label: "added user", tone: "text-primary" };
     case "user.role": return { icon: UserCog, label: "changed role of", tone: "text-foreground" };
     case "user.remove": return { icon: UserMinus, label: "removed user", tone: "text-destructive" };

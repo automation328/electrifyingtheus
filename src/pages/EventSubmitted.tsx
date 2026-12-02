@@ -52,7 +52,7 @@ const EventSubmitted = () => {
               <CheckCircle2 className="w-11 h-11 text-secondary-foreground" />
             </div>
 
-            <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4">
               Submission received
             </span>
 
@@ -89,16 +89,16 @@ const EventSubmitted = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/events">
-                <Button variant="hero" size="lg" className="text-base px-8 rounded-2xl gap-2">
+              <Button asChild variant="hero" size="lg" className="text-base px-8 rounded-2xl gap-2">
+                <Link to="/events">
                   Browse events <ArrowRight className="w-5 h-5" />
-                </Button>
-              </Link>
-              <Link to="/list-your-event">
-                <Button variant="green" size="lg" className="text-base px-8 rounded-2xl">
+                </Link>
+              </Button>
+              <Button asChild variant="green" size="lg" className="text-base px-8 rounded-2xl">
+                <Link to="/list-your-event">
                   Submit another event
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
 
             <p className="text-sm text-muted-foreground mt-8">

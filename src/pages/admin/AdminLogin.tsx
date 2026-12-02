@@ -32,7 +32,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background px-4">
+    <main className="min-h-screen flex items-center justify-center bg-background px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-elevated">
         <div className="w-12 h-12 rounded-2xl gradient-hero flex items-center justify-center mb-5">
           <Lock className="w-6 h-6 text-white" />
@@ -41,12 +41,15 @@ const AdminLogin = () => {
         <p className="text-sm text-muted-foreground mb-6">Sign in with your editor account.</p>
 
         {!isSupabaseConfigured && (
-          <p className="text-sm text-amber-600 mb-4">
+          <p className="text-sm text-amber-800 mb-4">
             Supabase isn't configured in this environment, so sign-in is unavailable.
           </p>
         )}
 
+        <label htmlFor="admin-email" className="block text-sm font-semibold text-foreground mb-1.5">Email</label>
         <input
+          id="admin-email"
+          name="email"
           type="email"
           autoFocus
           value={email}
@@ -55,7 +58,10 @@ const AdminLogin = () => {
           autoComplete="username"
           className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground outline-none focus:ring-2 focus:ring-primary/40 mb-3"
         />
+        <label htmlFor="admin-password" className="block text-sm font-semibold text-foreground mb-1.5">Password</label>
         <input
+          id="admin-password"
+          name="password"
           type="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
@@ -63,7 +69,7 @@ const AdminLogin = () => {
           autoComplete="current-password"
           className="w-full rounded-xl border border-border bg-background px-4 py-3 text-foreground outline-none focus:ring-2 focus:ring-primary/40 mb-3"
         />
-        {error && <p className="text-sm text-destructive mb-3">{error}</p>}
+        {error && <p role="alert" className="text-sm text-destructive mb-3">{error}</p>}
         <button
           type="submit"
           disabled={busy || !isSupabaseConfigured}
@@ -73,7 +79,7 @@ const AdminLogin = () => {
           Sign in
         </button>
       </form>
-    </div>
+    </main>
   );
 };
 

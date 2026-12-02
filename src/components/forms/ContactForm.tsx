@@ -109,7 +109,7 @@ const ContactForm = ({ formType = "homepage-contact", idPrefix = "c-", onSuccess
       <FloatingInput id={`${idPrefix}subject`} label="Subject or reason for contacting Electrifying the US" required icon={Tag} className="sm:col-span-2" value={form.subject} onChange={set("subject")} />
       <FloatingTextarea id={`${idPrefix}message`} label="Leave us a message" required icon={MessageSquare} className="sm:col-span-2" rows={5} value={form.message} onChange={set("message")} />
 
-      {error && <p className="sm:col-span-2 text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="sm:col-span-2 text-sm text-red-600">{error}</p>}
 
       <button
         type="submit"

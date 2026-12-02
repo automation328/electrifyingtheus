@@ -36,7 +36,7 @@ const EmbargoNotice = () => {
     <Dialog open={open} onOpenChange={(o) => { if (!o) agree(); }}>
       <DialogContent className="sm:max-w-lg rounded-3xl bg-white">
         <DialogHeader>
-          <div className="mx-auto mb-2 grid place-items-center w-14 h-14 rounded-2xl bg-amber-100 text-amber-600">
+          <div className="mx-auto mb-2 grid place-items-center w-14 h-14 rounded-2xl bg-amber-100 text-amber-800">
             <ShieldAlert className="w-7 h-7" />
           </div>
           <DialogTitle className="font-display text-2xl text-center">

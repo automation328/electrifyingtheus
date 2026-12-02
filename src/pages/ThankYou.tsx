@@ -15,7 +15,7 @@ const ThankYou = () => {
               <CheckCircle2 className="w-11 h-11 text-secondary-foreground" />
             </div>
 
-            <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-secondary text-sm font-semibold mb-4">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-secondary/10 text-green-800 text-sm font-semibold mb-4">
               Message received
             </span>
 
@@ -29,16 +29,16 @@ const ThankYou = () => {
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link to="/">
-                <Button variant="hero" size="lg" className="text-base px-8 rounded-2xl">
+              <Button asChild variant="hero" size="lg" className="text-base px-8 rounded-2xl">
+                <Link to="/">
                   Back to Home
-                </Button>
-              </Link>
-              <Link to="/electricity-vs-gasoline">
-                <Button variant="green" size="lg" className="text-base px-8 rounded-2xl gap-2">
+                </Link>
+              </Button>
+              <Button asChild variant="green" size="lg" className="text-base px-8 rounded-2xl gap-2">
+                <Link to="/electricity-vs-gasoline">
                   EV vs Gas Calculator <ArrowRight className="w-5 h-5" />
-                </Button>
-              </Link>
+                </Link>
+              </Button>
             </div>
           </div>
         </div>

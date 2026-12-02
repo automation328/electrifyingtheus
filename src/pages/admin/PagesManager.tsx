@@ -395,7 +395,7 @@ const PagesManager = () => {
               const state = archived ? "Archived" : row.status === "published" ? "Published" : "Draft";
               const tone = state === "Published"
                 ? "bg-primary/10 text-primary"
-                : archived ? "bg-muted text-muted-foreground" : "bg-amber-500/15 text-amber-600";
+                : archived ? "bg-muted text-muted-foreground" : "bg-amber-500/15 text-amber-800";
               return (
                 <li key={row.id} className={`flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-card ${archived ? "opacity-70" : ""}`}>
                   <FileText className="w-4 h-4 text-primary shrink-0" />
@@ -437,7 +437,7 @@ const PagesManager = () => {
         {EDITABLE_PAGES.map((p) => {
           const row = byPath.get(p.path);
           const state = !row ? "Default" : row.status === "published" ? "Published" : "Draft";
-          const tone = state === "Published" ? "bg-primary/10 text-primary" : state === "Draft" ? "bg-amber-500/15 text-amber-600" : "bg-muted text-muted-foreground";
+          const tone = state === "Published" ? "bg-primary/10 text-primary" : state === "Draft" ? "bg-amber-500/15 text-amber-800" : "bg-muted text-muted-foreground";
           return (
             <li key={p.path} className="flex items-center gap-2 rounded-2xl border border-border bg-card px-4 py-3.5 shadow-card">
               <FileText className="w-4 h-4 text-primary shrink-0" />

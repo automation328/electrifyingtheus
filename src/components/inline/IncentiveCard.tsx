@@ -85,7 +85,7 @@ const IncentiveCard = ({ item, edits }: { item: Incentive; edits?: IncentiveEdit
             amount && <span className="text-lg font-bold text-gradient-primary">{amount}</span>
           )}
           {item.income && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-secondary">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-secondary/10 text-green-800">
               Income Requirement
             </span>
           )}
@@ -100,12 +100,12 @@ const IncentiveCard = ({ item, edits }: { item: Incentive; edits?: IncentiveEdit
             </span>
           )}
           {win.state === "upcoming" && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800">
               Opens {formatIsoDate(win.date)}
             </span>
           )}
           {statusNote && (
-            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600">
+            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-800">
               {statusNote}
             </span>
           )}

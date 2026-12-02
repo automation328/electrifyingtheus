@@ -75,7 +75,7 @@ const PostAJob = () => {
   };
 
   const inputCls =
-    "w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20";
+    "w-full rounded-xl border border-slate-500 bg-slate-50 px-3.5 py-3 text-sm text-foreground placeholder:text-muted-foreground outline-none transition focus:border-primary focus:bg-white focus:ring-2 focus:ring-primary/20";
   const labelCls = "block text-xs font-medium text-foreground mb-1.5";
   const reqStar = <span className="text-primary">*</span>;
 
@@ -134,44 +134,44 @@ const PostAJob = () => {
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className={labelCls}>First name {reqStar}</label>
-                        <input className={inputCls} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" placeholder="Jane" />
+                        <label className={labelCls} htmlFor="f-firstName">First name {reqStar}</label>
+                        <input id="f-firstName" name="firstName" aria-required="true" className={inputCls} value={form.firstName} onChange={set("firstName")} autoComplete="given-name" placeholder="Jane" />
                       </div>
                       <div>
-                        <label className={labelCls}>Last name {reqStar}</label>
-                        <input className={inputCls} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" placeholder="Doe" />
+                        <label className={labelCls} htmlFor="f-lastName">Last name {reqStar}</label>
+                        <input id="f-lastName" name="lastName" aria-required="true" className={inputCls} value={form.lastName} onChange={set("lastName")} autoComplete="family-name" placeholder="Doe" />
                       </div>
                       <div>
-                        <label className={labelCls}>Email {reqStar}</label>
-                        <input type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="email" placeholder="jane@company.com" />
+                        <label className={labelCls} htmlFor="f-email">Email {reqStar}</label>
+                        <input id="f-email" name="email" aria-required="true" type="email" className={inputCls} value={form.email} onChange={set("email")} autoComplete="email" placeholder="jane@company.com" />
                       </div>
                       <div>
-                        <label className={labelCls}>Mobile number</label>
-                        <input type="tel" className={inputCls} value={form.mobile} onChange={set("mobile")} autoComplete="tel" placeholder="(555) 123-4567" />
+                        <label className={labelCls} htmlFor="f-mobile">Mobile number</label>
+                        <input id="f-mobile" name="mobile" type="tel" className={inputCls} value={form.mobile} onChange={set("mobile")} autoComplete="tel" placeholder="(555) 123-4567" />
                       </div>
                       <div>
-                        <label className={labelCls}>City {reqStar}</label>
-                        <input className={inputCls} value={form.city} onChange={set("city")} autoComplete="address-level2" placeholder="Atlanta" />
+                        <label className={labelCls} htmlFor="f-city">City {reqStar}</label>
+                        <input id="f-city" name="city" aria-required="true" className={inputCls} value={form.city} onChange={set("city")} autoComplete="address-level2" placeholder="Atlanta" />
                       </div>
                       <div>
-                        <label className={labelCls}>Zip code {reqStar}</label>
-                        <input className={inputCls} value={form.zip} onChange={set("zip")} autoComplete="postal-code" placeholder="30301" />
+                        <label className={labelCls} htmlFor="f-zip">Zip code {reqStar}</label>
+                        <input id="f-zip" name="zip" aria-required="true" className={inputCls} value={form.zip} onChange={set("zip")} autoComplete="postal-code" placeholder="30301" />
                       </div>
                       <div>
-                        <label className={labelCls}>Title {reqStar}</label>
-                        <input className={inputCls} value={form.title} onChange={set("title")} autoComplete="organization-title" placeholder="Talent Manager" />
+                        <label className={labelCls} htmlFor="f-title">Title {reqStar}</label>
+                        <input id="f-title" name="title" aria-required="true" className={inputCls} value={form.title} onChange={set("title")} autoComplete="organization-title" placeholder="Talent Manager" />
                       </div>
                       <div>
-                        <label className={labelCls}>Company or organization {reqStar}</label>
-                        <input className={inputCls} value={form.company} onChange={set("company")} autoComplete="organization" placeholder="Acme Utilities" />
+                        <label className={labelCls} htmlFor="f-company">Company or organization {reqStar}</label>
+                        <input id="f-company" name="company" aria-required="true" className={inputCls} value={form.company} onChange={set("company")} autoComplete="organization" placeholder="Acme Utilities" />
                       </div>
                       <div>
-                        <label className={labelCls}>Department {reqStar}</label>
-                        <input className={inputCls} value={form.department} onChange={set("department")} placeholder="Human Resources" />
+                        <label className={labelCls} htmlFor="f-department">Department {reqStar}</label>
+                        <input id="f-department" name="department" aria-required="true" className={inputCls} value={form.department} onChange={set("department")} placeholder="Human Resources" />
                       </div>
                       <div>
-                        <label className={labelCls}>Industry {reqStar}</label>
-                        <input className={inputCls} value={form.industry} onChange={set("industry")} placeholder="Energy / Utilities" />
+                        <label className={labelCls} htmlFor="f-industry">Industry {reqStar}</label>
+                        <input id="f-industry" name="industry" aria-required="true" className={inputCls} value={form.industry} onChange={set("industry")} placeholder="Energy / Utilities" />
                       </div>
                     </div>
                   </section>
@@ -183,42 +183,42 @@ const PostAJob = () => {
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
-                        <label className={labelCls}>Job title {reqStar}</label>
-                        <input className={inputCls} value={form.jobTitle} onChange={set("jobTitle")} placeholder="EV Charging Technician" />
+                        <label className={labelCls} htmlFor="f-jobTitle">Job title {reqStar}</label>
+                        <input id="f-jobTitle" name="jobTitle" aria-required="true" className={inputCls} value={form.jobTitle} onChange={set("jobTitle")} placeholder="EV Charging Technician" />
                       </div>
                       <div>
-                        <label className={labelCls}>Job location {reqStar}</label>
-                        <input className={inputCls} value={form.jobLocation} onChange={set("jobLocation")} placeholder="Atlanta, GA / Remote" />
+                        <label className={labelCls} htmlFor="f-jobLocation">Job location {reqStar}</label>
+                        <input id="f-jobLocation" name="jobLocation" aria-required="true" className={inputCls} value={form.jobLocation} onChange={set("jobLocation")} placeholder="Atlanta, GA / Remote" />
                       </div>
                       <div>
-                        <label className={labelCls}>Job type {reqStar}</label>
-                        <select className={`${inputCls} cursor-pointer`} value={form.jobType} onChange={set("jobType")}>
+                        <label className={labelCls} htmlFor="f-jobType">Job type {reqStar}</label>
+                        <select id="f-jobType" name="jobType" aria-required="true" className={`${inputCls} cursor-pointer`} value={form.jobType} onChange={set("jobType")}>
                           <option value="" disabled>Select job type</option>
                           {JOB_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                         </select>
                       </div>
                       <div>
-                        <label className={labelCls}>Job industry {reqStar}</label>
-                        <select className={`${inputCls} cursor-pointer`} value={form.jobIndustry} onChange={set("jobIndustry")}>
+                        <label className={labelCls} htmlFor="f-jobIndustry">Job industry {reqStar}</label>
+                        <select id="f-jobIndustry" name="jobIndustry" aria-required="true" className={`${inputCls} cursor-pointer`} value={form.jobIndustry} onChange={set("jobIndustry")}>
                           <option value="" disabled>Select job industry</option>
                           {JOB_INDUSTRIES.map((t) => <option key={t} value={t}>{t}</option>)}
                         </select>
                       </div>
                       <div className="sm:col-span-2">
-                        <label className={labelCls}>Application deadline <span className="text-muted-foreground font-normal">(if applicable)</span></label>
-                        <input type="date" className={inputCls} value={form.applicationDeadline} onChange={set("applicationDeadline")} />
+                        <label className={labelCls} htmlFor="f-applicationDeadline">Application deadline <span className="text-muted-foreground font-normal">(if applicable)</span></label>
+                        <input id="f-applicationDeadline" name="applicationDeadline" type="date" className={inputCls} value={form.applicationDeadline} onChange={set("applicationDeadline")} />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className={labelCls}>Job description / key responsibilities {reqStar}</label>
-                        <textarea rows={6} className={`${inputCls} resize-y`} value={form.jobDescription} onChange={set("jobDescription")} placeholder="Describe the role, responsibilities, requirements, and benefits…" />
+                        <label className={labelCls} htmlFor="f-jobDescription">Job description / key responsibilities {reqStar}</label>
+                        <textarea id="f-jobDescription" name="jobDescription" aria-required="true" rows={6} className={`${inputCls} resize-y`} value={form.jobDescription} onChange={set("jobDescription")} placeholder="Describe the role, responsibilities, requirements, and benefits…" />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className={labelCls}>Link to job posting or application page {reqStar}</label>
-                        <input type="url" className={inputCls} value={form.jobLink} onChange={set("jobLink")} placeholder="https://example.com/careers/123" />
+                        <label className={labelCls} htmlFor="f-jobLink">Link to job posting or application page {reqStar}</label>
+                        <input id="f-jobLink" name="jobLink" aria-required="true" type="url" className={inputCls} value={form.jobLink} onChange={set("jobLink")} placeholder="https://example.com/careers/123" />
                       </div>
                       <div className="sm:col-span-2">
-                        <label className={labelCls}>Who should applicants contact if they have questions?</label>
-                        <input className={inputCls} value={form.contact} onChange={set("contact")} placeholder="careers@company.com" />
+                        <label className={labelCls} htmlFor="f-contact">Who should applicants contact if they have questions?</label>
+                        <input id="f-contact" name="contact" className={inputCls} value={form.contact} onChange={set("contact")} placeholder="careers@company.com" />
                       </div>
                     </div>
                   </section>
@@ -226,16 +226,17 @@ const PostAJob = () => {
                   {/* ── Permissions & consent ── */}
                   <section className="space-y-4">
                     <div>
-                      <label className={labelCls}>
+                      <p id="f-permission-label" className={labelCls}>
                         Do you give us permission to share this job publicly on our website and in our
                         communications? {reqStar}
-                      </label>
-                      <div className="flex gap-2.5 mt-1">
+                      </p>
+                      <div role="group" aria-labelledby="f-permission-label" className="flex gap-2.5 mt-1">
                         {(["Yes", "No"] as const).map((v) => (
                           <button
                             key={v}
                             type="button"
                             onClick={() => setPermission(v)}
+                            aria-pressed={permission === v}
                             className={`px-5 py-2 rounded-xl border text-sm font-semibold transition ${
                               permission === v
                                 ? "border-primary bg-primary/10 text-primary ring-2 ring-primary/20"
@@ -273,7 +274,7 @@ const PostAJob = () => {
                     </label>
                   </section>
 
-                  {error && <p className="text-sm text-red-500">{error}</p>}
+                  {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
 
                   <button
                     type="submit"

@@ -19,7 +19,7 @@ const ROLE_INFO: { value: EditorRole; label: string; desc: string }[] = [
 ];
 const ROLE_LABEL = Object.fromEntries(ROLE_INFO.map((r) => [r.value, r.label])) as Record<EditorRole, string>;
 const roleTone = (r: EditorRole) =>
-  r === "admin" ? "bg-primary/10 text-primary" : r === "editor" ? "bg-secondary/15 text-secondary" : r === "author" ? "bg-amber-500/15 text-amber-600" : "bg-muted text-muted-foreground";
+  r === "admin" ? "bg-primary/10 text-primary" : r === "editor" ? "bg-secondary/15 text-secondary" : r === "author" ? "bg-amber-500/15 text-amber-800" : "bg-muted text-muted-foreground";
 
 const UsersManager = () => {
   const qc = useQueryClient();

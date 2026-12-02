@@ -23,13 +23,16 @@ interface MediaItem {
   poster: string;
   youtubeId?: string;
   src?: string;
+  /** WebVTT captions for a self-hosted video (WCAG 1.2.2). */
+  captions?: string;
   /** When set, the card links to this route instead of opening the lightbox —
    *  for videos that live on their own page (e.g. the webinar replay). */
   href?: string;
 }
 
-// Square media card. Self-hosted videos preview on hover with sound, and pause +
-// reset (and re-mute) on leave; click opens the lightbox with sound.
+// Square media card. Self-hosted videos preview on hover, always muted (sound
+// that starts on its own, even on hover, breaks WCAG 1.4.2 for screen-reader
+// users); click opens the lightbox with sound and captions.
 const MediaCard = ({ m, onOpen }: { m: MediaItem; onOpen: (m: MediaItem) => void }) => {
   const vidRef = useRef<HTMLVideoElement>(null);
   const isFileVideo = m.type === "video" && !!m.src;
@@ -37,13 +40,8 @@ const MediaCard = ({ m, onOpen }: { m: MediaItem; onOpen: (m: MediaItem) => void
   const onEnter = () => {
     const v = vidRef.current;
     if (!v) return;
-    v.muted = false;
-    v.play().catch(() => {
-      // Some browsers block audible autoplay until the user interacts with the
-      // page — fall back to a muted preview so the clip still plays on hover.
-      v.muted = true;
-      v.play().catch(() => {});
-    });
+    v.muted = true;
+    v.play().catch(() => {});
   };
   const onLeave = () => {
     const v = vidRef.current;
@@ -66,7 +64,7 @@ const MediaCard = ({ m, onOpen }: { m: MediaItem; onOpen: (m: MediaItem) => void
       ) : (
         <img src={m.poster} alt={m.name} loading="lazy" className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" />
       )}
-      <span className="absolute inset-0 bg-gradient-to-t from-foreground/65 via-foreground/10 to-transparent" aria-hidden />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent" aria-hidden />
       <span className="absolute inset-0 grid place-items-center transition-opacity group-hover:opacity-0">
         <span className="grid place-items-center w-14 h-14 rounded-full bg-white/90 text-primary shadow-lg">
           {m.type === "video"
@@ -80,7 +78,7 @@ const MediaCard = ({ m, onOpen }: { m: MediaItem; onOpen: (m: MediaItem) => void
       {m.type === "photo" && <LogoWatermark className="bottom-9 right-2 w-[22%] max-w-[84px]" />}
       <div className="absolute bottom-0 left-0 right-0 p-3 text-white">
         <div className="font-bold font-display leading-tight text-sm line-clamp-1">{m.name}</div>
-        <div className="text-[11px] text-white/85">{m.role} · ElectrifyingTheUS.com</div>
+        <div className="text-[11px] text-white">{m.role} · ElectrifyingTheUS.com</div>
       </div>
     </div>
   );
@@ -135,6 +133,7 @@ const VideoTestimonialsSection = () => {
             : (v.poster || transitBus),
           youtubeId: v.provider === "youtube" ? v.id : undefined,
           src: v.provider === "file" ? v.src : undefined,
+          captions: v.provider === "file" ? v.captions : undefined,
           href: v.href,
         };
       }
@@ -197,7 +196,9 @@ const VideoTestimonialsSection = () => {
                   allowFullScreen
                 />
               ) : active?.src ? (
-                <video className="w-full h-full object-contain bg-black" src={active.src} controls autoPlay playsInline />
+                <video className="w-full h-full object-contain bg-black" src={active.src} controls autoPlay playsInline>
+                  {active.captions && <track kind="captions" src={active.captions} srcLang="en" label="English" default />}
+                </video>
               ) : null}
             </div>
           )}

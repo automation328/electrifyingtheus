@@ -155,7 +155,7 @@ const SeoEditor = () => {
             >
               <RotateCcw className="w-4 h-4" /> Reset to defaults
             </button>
-            {dirty && <span className="text-xs text-amber-600 font-medium">Unsaved changes</span>}
+            {dirty && <span className="text-xs text-amber-800 font-medium">Unsaved changes</span>}
             {!canWrite && <span className="text-xs text-muted-foreground">Read-only — ask an admin to change these.</span>}
           </div>
         </div>
