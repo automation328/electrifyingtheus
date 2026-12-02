@@ -31,6 +31,10 @@ const RangeCircleMap = ({ center, rings, className = "" }: Props) => {
     if (!holder.current || map.current) return;
     const m = L.map(holder.current, { scrollWheelZoom: false }).setView(US_CENTER, 4);
     m.attributionControl.setPrefix(false);
+    // Leaflet makes the map box focusable for keyboard panning; as a named region it
+    // may contain the zoom buttons without being a nested interactive (WCAG 4.1.2).
+    holder.current.setAttribute("role", "region");
+    holder.current.setAttribute("aria-label", "Range map. Use arrow keys to pan and plus or minus to zoom.");
     L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;

@@ -76,6 +76,9 @@ const ChargerMap = ({ stations, center, selectedId, className = "" }: Props) => 
       // should scroll the page, not zoom out to the Atlantic.
       scrollWheelZoom: false,
     }).setView([center.lat, center.lon], 11);
+    // Named region: Leaflet makes the box focusable and it holds the zoom buttons (WCAG 4.1.2).
+    holder.current.setAttribute("role", "region");
+    holder.current.setAttribute("aria-label", "Charger map. Use arrow keys to pan and plus or minus to zoom.");
     L.tileLayer(TILES, { attribution: ATTRIBUTION, maxZoom: 19 }).addTo(m);
     layer.current = L.layerGroup().addTo(m);
     map.current = m;
