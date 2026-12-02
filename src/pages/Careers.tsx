@@ -137,7 +137,7 @@ const Careers = () => {
       {(blocks) => (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         <div className="container px-4 max-w-6xl">
           <BlockSlot slot="careers-top" blocks={blocks} />
         </div>
@@ -237,7 +237,7 @@ const Careers = () => {
                     : "bg-card border border-border text-foreground hover:border-primary/40 hover:text-primary"
                 }`}
               >
-                {d} <span className={dept === d ? "opacity-80" : "text-muted-foreground"}>· {countFor(d)}</span>
+                {d} <span className={dept === d ? undefined : "text-muted-foreground"}>· {countFor(d)}</span>
               </button>
             ))}
           </div>

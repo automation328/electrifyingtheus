@@ -23,7 +23,7 @@ const Blog = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         <div className="container px-4 max-w-6xl">
           {/* Header */}
           <div className="text-center max-w-2xl mx-auto mb-12 animate-fade-up">

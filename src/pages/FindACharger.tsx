@@ -210,7 +210,7 @@ const FindACharger = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {!embed && <Navbar />}
-      <main className={`flex-1 pb-16 ${embed ? "pt-8" : "pt-28"}`}>
+      <main id="main" tabIndex={-1} className={`flex-1 pb-16 ${embed ? "pt-8" : "pt-28"}`}>
         {/* Header */}
         <section className="relative overflow-hidden">
           {!embed && <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-secondary/5 to-transparent" aria-hidden />}
@@ -491,12 +491,12 @@ const FindACharger = () => {
         </div>
       </main>
       {embed && (
-        <div className="container px-4 max-w-5xl pb-8 text-center">
+        <footer className="container px-4 max-w-5xl pb-8 text-center">
           <a href="https://electrifyingtheus.com/find-a-charger" target="_blank" rel="noopener noreferrer"
             className="text-xs text-muted-foreground hover:text-primary">
             Powered by <span className="font-semibold text-foreground">Electrifying the US</span>
           </a>
-        </div>
+        </footer>
       )}
       {!embed && <Footer />}
     </div>

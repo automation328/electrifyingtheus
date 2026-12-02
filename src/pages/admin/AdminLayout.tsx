@@ -165,7 +165,7 @@ const AdminLayout = () => {
           ))}
         </nav>
 
-        <main className="flex-1 min-w-0 p-4 md:p-8">
+        <main id="main" tabIndex={-1} className="flex-1 min-w-0 p-4 md:p-8">
           {/* Keeps the sidebar on screen while a CMS tab's chunk loads. */}
           <Suspense fallback={null}><Outlet /></Suspense>
         </main>

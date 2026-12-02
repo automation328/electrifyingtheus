@@ -367,7 +367,7 @@ const Assistant = () => {
     <div className={`term min-h-screen flex flex-col ${embed ? "bg-white" : "bg-gradient-to-b from-primary/5 via-background to-secondary/5"}`}>
       <div className="term-glow" aria-hidden />
       {!embed && <Navbar />}
-      <main className={`relative z-10 pb-16 flex-1 ${embed ? "pt-8" : "pt-28"}`}>
+      <main id="main" tabIndex={-1} className={`relative z-10 pb-16 flex-1 ${embed ? "pt-8" : "pt-28"}`}>
         <div className="container px-4 max-w-3xl">
           {/* Back link */}
           {!embed && (

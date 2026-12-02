@@ -198,7 +198,7 @@ const ContentPageLayout = ({
       <div className="brief-atmos" aria-hidden />
       <Navbar />
 
-      <main className="brief-grain flex-1 relative z-10">
+      <main id="main" tabIndex={-1} className="brief-grain flex-1 relative z-10">
         {/* ── Cinematic hero ─────────────────────────────────────────── */}
         {/* Wrapped in HeroSection: in edit mode that makes the hero a selectable
             section with its own Inspector panel (background, colour, height,

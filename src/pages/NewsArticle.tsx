@@ -24,7 +24,7 @@ const NewsArticle = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
-        <main className="flex-1 pt-28 pb-16 flex items-center justify-center text-muted-foreground">
+        <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16 flex items-center justify-center text-muted-foreground">
           <NoIndex />
           <Loader2 className="w-8 h-8 animate-spin text-primary" />
         </main>
@@ -37,7 +37,7 @@ const NewsArticle = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
-        <main className="flex-1 pt-28 pb-16 flex items-center justify-center">
+        <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16 flex items-center justify-center">
           <div className="text-center px-4">
             <NoIndex />
             <h1 className="text-3xl font-bold font-display text-foreground mb-3">Story no longer in the feed</h1>
@@ -60,7 +60,7 @@ const NewsArticle = () => {
       <SeoHead title={item.title} description={item.excerpt} image={item.image ?? undefined} />
       <NoIndex />
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         <article className="container px-4 max-w-3xl">
           <Link to="/news" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to the news

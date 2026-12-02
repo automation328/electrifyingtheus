@@ -54,7 +54,7 @@ const Gallery = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         {/* Header */}
         <section className="relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-secondary/5 to-transparent" aria-hidden />

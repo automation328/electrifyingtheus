@@ -40,7 +40,7 @@ const News = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         <div className="container px-4 max-w-6xl">
           {/* The page's two sections (our blog, then the live feed) each have a
               visible H2; this is the page heading they sit under. */}

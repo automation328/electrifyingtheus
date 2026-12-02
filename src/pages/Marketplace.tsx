@@ -294,7 +294,7 @@ const Marketplace = () => {
   return (
     <div className="flex min-h-screen flex-col">
       {!embed && <Navbar />}
-      <main className={`flex-1 pb-16 ${embed ? "pt-6" : "pt-24"}`}>
+      <main id="main" tabIndex={-1} className={`flex-1 pb-16 ${embed ? "pt-6" : "pt-24"}`}>
         <div className="container max-w-7xl px-4">
           <header className="mb-6 max-w-2xl">
             <h1 className="font-charge text-3xl text-foreground md:text-4xl">EV Marketplace</h1>

@@ -32,7 +32,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-background px-4">
+    <main id="main" tabIndex={-1} className="min-h-screen flex items-center justify-center bg-background px-4">
       <form onSubmit={onSubmit} className="w-full max-w-sm rounded-3xl border border-border bg-card p-8 shadow-elevated">
         <div className="w-12 h-12 rounded-2xl gradient-hero flex items-center justify-center mb-5">
           <Lock className="w-6 h-6 text-white" />

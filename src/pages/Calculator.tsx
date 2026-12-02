@@ -140,7 +140,7 @@ const Calculator = () => {
   return (
     <div className="min-h-screen bg-background">
       {!embed && <Navbar />}
-      <main className={embed ? "pt-8 pb-12" : "pt-24 pb-16"}>
+      <main id="main" tabIndex={-1} className={embed ? "pt-8 pb-12" : "pt-24 pb-16"}>
         <div className="container px-4 max-w-6xl">
           {/* Header */}
           <div className="mb-10">

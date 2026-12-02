@@ -198,7 +198,7 @@ const RebatesIncentives = () => {
     <PageStylesContext.Provider value={styles}>
     <div className="min-h-screen flex flex-col bg-background">
       {!embed && <Navbar />}
-      <main className={`flex-1 pb-16 ${embed ? "pt-8" : "pt-28"}`}>
+      <main id="main" tabIndex={-1} className={`flex-1 pb-16 ${embed ? "pt-8" : "pt-28"}`}>
         {!embed && (
           <div className="container px-4 max-w-5xl">
             <BlockSlot slot="incentives-top" blocks={blocks} />

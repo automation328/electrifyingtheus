@@ -8,7 +8,7 @@ const ThankYou = () => {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       <Navbar />
-      <main className="flex-1 flex items-center justify-center pt-28 pb-20">
+      <main id="main" tabIndex={-1} className="flex-1 flex items-center justify-center pt-28 pb-20">
         <div className="container px-4">
           <div className="max-w-xl mx-auto text-center">
             <div className="mx-auto mb-6 w-20 h-20 rounded-full gradient-green flex items-center justify-center shadow-lg">

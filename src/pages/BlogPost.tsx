@@ -166,7 +166,7 @@ const BlogPost = () => {
       return (
         <div className="min-h-screen flex flex-col bg-background">
           <Navbar />
-          <main className="flex-1 pt-28 pb-16 flex items-center justify-center">
+          <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16 flex items-center justify-center">
             <div className="text-muted-foreground">Loading…</div>
           </main>
           <Footer />
@@ -176,7 +176,7 @@ const BlogPost = () => {
     return (
       <div className="min-h-screen flex flex-col bg-background">
         <Navbar />
-        <main className="flex-1 pt-28 pb-16 flex items-center justify-center">
+        <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16 flex items-center justify-center">
           <div className="text-center px-4">
             <NoIndex />
             <h1 className="text-3xl font-bold font-display text-foreground mb-3">Post not found</h1>
@@ -231,7 +231,7 @@ const BlogPost = () => {
       {faq && <JsonLd data={faq} />}
       <JsonLd data={breadcrumbLd([{ name: "News", path: "/news" }, { name: f.title ?? post.title, path: `/blog/${post.slug}` }])} />
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         <article className="container px-4 max-w-3xl">
           <Link to="/blog" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors">
             <ArrowLeft className="w-4 h-4" /> Back to the blog

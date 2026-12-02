@@ -1,9 +1,9 @@
 // WCAG 2.4.1 Bypass Blocks: the first focusable element on every page jumps
 // past the navigation to the page's <main>. Pages don't share a layout, so it
-// finds <main> at click time instead of relying on a fixed id.
+// targets #main (every page's <main> carries it) and falls back to the first <main>.
 const SkipLink = () => (
   <a
-    href="#main-content"
+    href="#main"
     className="skip-link"
     onClick={(e) => {
       const main = document.querySelector("main");

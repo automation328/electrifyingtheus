@@ -178,7 +178,7 @@ const RegisterCta = ({ event, url, label, labelPath, fallbackLabel, editable, cl
 const Shell = ({ children }: { children: React.ReactNode }) => (
   <div className="min-h-screen flex flex-col bg-background">
     <Navbar />
-    <main className="flex-1 pt-28 pb-16">{children}</main>
+    <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">{children}</main>
     <Footer />
   </div>
 );

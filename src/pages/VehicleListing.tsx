@@ -166,7 +166,7 @@ const VehicleListing = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-28 grid place-items-center">
+        <main id="main" tabIndex={-1} className="flex-1 pt-28 grid place-items-center">
           <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
         </main>
         <Footer />
@@ -178,7 +178,7 @@ const VehicleListing = () => {
     return (
       <div className="min-h-screen flex flex-col">
         <Navbar />
-        <main className="flex-1 pt-28 pb-16">
+        <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
           <div className="container px-4 max-w-2xl text-center">
             <h1 className="font-charge text-3xl text-foreground mb-3">Listing not available</h1>
             <p className="text-muted-foreground mb-6">
@@ -199,7 +199,7 @@ const VehicleListing = () => {
   return (
     <div className="min-h-screen flex flex-col">
       <Navbar />
-      <main className="flex-1 pt-28 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-28 pb-16">
         <div className="container px-4 max-w-5xl">
           <Link
             to={`/marketplace${backSearch}`}

@@ -531,7 +531,7 @@ const Lightbox = ({ images, index, onClose, onNav }: { images: NonNullable<PageB
       <figure className="max-w-5xl" onClick={(e) => e.stopPropagation()}>
         <img src={img.src} alt={img.caption || ""} className="max-w-full max-h-[82vh] object-contain rounded-lg mx-auto" />
         {img.caption && <figcaption className="text-center text-white text-sm mt-3">{img.caption}</figcaption>}
-        {n > 1 && <div className="text-center text-white/40 text-xs mt-1">{index + 1} / {n}</div>}
+        {n > 1 && <div className="text-center text-white text-xs mt-1">{index + 1} / {n}</div>}
       </figure>
       {n > 1 && <button className={`${arrow} right-4`} aria-label="Next" onClick={(e) => { e.stopPropagation(); onNav((index + 1) % n); }}><ChevronRight className="w-6 h-6" /></button>}
     </div>

@@ -74,7 +74,7 @@ const Updates = () => {
       />
       <Navbar />
 
-      <main className="flex-1 pt-24 pb-16">
+      <main id="main" tabIndex={-1} className="flex-1 pt-24 pb-16">
         <div className="container px-4 max-w-6xl">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>

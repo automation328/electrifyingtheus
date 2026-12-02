@@ -123,18 +123,18 @@ const UsElectricityMap = ({ selected, onSelect, gasPrices, gasUpdatedAt }: Props
       {/* National average badge */}
       <div
         className="absolute top-12 left-2 z-10 hidden sm:flex flex-col items-center justify-center w-24 h-24 rounded-full text-white shadow-lg text-center"
-        style={{ background: isGas ? "linear-gradient(135deg, hsl(24 95% 53%), hsl(16 88% 48%))" : "var(--gradient-hero)" }}
+        style={{ background: isGas ? "linear-gradient(135deg, hsl(24 90% 40%), hsl(8 80% 42%))" : "var(--gradient-hero)" }}
       >
-        <span className="text-[10px] uppercase tracking-wide opacity-90">U.S. avg</span>
+        <span className="text-[10px] uppercase tracking-wide">U.S. avg</span>
         {isGas ? (
           <>
             <span className="text-lg font-bold font-display">${gasAverage.toFixed(2)}</span>
-            <span className="text-[10px] opacity-90">per gallon</span>
+            <span className="text-[10px]">per gallon</span>
           </>
         ) : (
           <>
             <span className="text-xl font-bold font-display">{elecAverage.toFixed(1)}¢</span>
-            <span className="text-[10px] opacity-90">per kWh</span>
+            <span className="text-[10px]">per kWh</span>
           </>
         )}
       </div>

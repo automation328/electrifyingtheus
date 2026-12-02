@@ -657,6 +657,7 @@ const GmEvVsGas = () => {
       <div className="evg-atmos" aria-hidden />
       {!embed && <Navbar />}
 
+      <main id="main" tabIndex={-1} className="flex-1 relative z-10">
       {/* ───────────────── HERO — The Charge-Off ───────────────── */}
       <section className={`relative z-10 pb-12 ${embed ? "pt-10" : "pt-32"}`}>
         <div className="container px-4 max-w-5xl">
@@ -739,7 +740,6 @@ const GmEvVsGas = () => {
         </div>
       </section>
 
-      <main className="flex-1 relative z-10">
         {/* ───────────────── CALCULATOR ───────────────── */}
         <section className="py-16 md:py-20">
           <div className="container px-4 max-w-5xl">
@@ -771,7 +771,7 @@ const GmEvVsGas = () => {
                 <div className={`relative overflow-hidden rounded-[18px] p-6 md:p-8 text-primary-foreground shadow-card ${evWinsFuel ? "gradient-green" : "gradient-primary"}`}>
                   <Trophy className="absolute -right-6 -top-6 w-40 h-40 opacity-10" />
                   <div className="relative">
-                    <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] opacity-90 mb-2">
+                    <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] mb-2">
                       <Fuel className="w-3.5 h-3.5" /> Example · {ev.name} vs {gas.name}
                     </div>
                     <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -779,18 +779,18 @@ const GmEvVsGas = () => {
                         <div className="font-charge text-5xl md:text-6xl leading-none">
                           {currency(Math.abs(calc.res.horizonTotalSaved))}
                         </div>
-                        <div className="text-sm opacity-90 mt-1.5">{evWinsFuel
+                        <div className="text-sm mt-1.5">{evWinsFuel
                       ? `saved over ${ownershipYears} years on fuel`
                       : `more to fuel over ${ownershipYears} years`}</div>
                       </div>
                       <div className="flex gap-6 mb-1">
                         <div>
                           <div className="font-charge text-2xl leading-none">{currency(Math.abs(calc.res.annualSavings))}</div>
-                          <div className="text-xs opacity-80 mt-1">{evWinsFuel ? "per year" : "more per year"}</div>
+                          <div className="text-xs mt-1">{evWinsFuel ? "per year" : "more per year"}</div>
                         </div>
                         <div>
                           <div className="font-charge text-2xl leading-none">{currency(Math.abs(calc.res.monthlySavings))}</div>
-                          <div className="text-xs opacity-80 mt-1">{evWinsFuel ? "per month" : "more per month"}</div>
+                          <div className="text-xs mt-1">{evWinsFuel ? "per month" : "more per month"}</div>
                         </div>
                       </div>
                     </div>
@@ -1053,7 +1053,7 @@ const GmEvVsGas = () => {
             <div className={`relative overflow-hidden rounded-3xl p-7 md:p-9 text-primary-foreground shadow-elevated mb-4 ${evWinsFuel ? "gradient-green" : "gradient-primary"}`}>
               <Trophy className="absolute -right-6 -top-6 w-40 h-40 opacity-10" />
               <div className="relative">
-                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] opacity-90 mb-2">
+                <div className="flex items-center gap-2 text-xs uppercase tracking-[0.18em] mb-2">
                   <Fuel className="w-3.5 h-3.5" /> Fuel savings · {ev.name} vs {gas.name}
                 </div>
                 <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
@@ -1061,18 +1061,18 @@ const GmEvVsGas = () => {
                     <div className="font-charge text-6xl md:text-7xl leading-none">
                       {currency(animatedTotal)}
                     </div>
-                    <div className="text-sm opacity-90 mt-1.5">{evWinsFuel
+                    <div className="text-sm mt-1.5">{evWinsFuel
                       ? `saved over ${ownershipYears} years on fuel`
                       : `more to fuel over ${ownershipYears} years`}</div>
                   </div>
                   <div className="flex gap-6 mb-1">
                     <div>
                       <div className="font-charge text-2xl leading-none">{currency(Math.abs(calc.res.annualSavings))}</div>
-                      <div className="text-xs opacity-80 mt-1">{evWinsFuel ? "per year" : "more per year"}</div>
+                      <div className="text-xs mt-1">{evWinsFuel ? "per year" : "more per year"}</div>
                     </div>
                     <div>
                       <div className="font-charge text-2xl leading-none">{currency(Math.abs(calc.res.monthlySavings))}</div>
-                      <div className="text-xs opacity-80 mt-1">{evWinsFuel ? "per month" : "more per month"}</div>
+                      <div className="text-xs mt-1">{evWinsFuel ? "per month" : "more per month"}</div>
                     </div>
                   </div>
                 </div>

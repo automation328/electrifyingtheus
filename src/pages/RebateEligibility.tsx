@@ -539,7 +539,7 @@ const RebateEligibility = () => {
         </div>
       </div>
 
-      <main className="container px-4 max-w-5xl pb-20">
+      <main id="main" tabIndex={-1} className="container px-4 max-w-5xl pb-20">
         <header className="pt-8 pb-6">
           <h1 className="font-display font-bold text-3xl md:text-5xl text-foreground tracking-tight text-balance">
             What stands between you and the money
