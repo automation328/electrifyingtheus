@@ -51,7 +51,7 @@ const ImageUpload = ({ value, onChange, kind = "image" }: Props) => {
           {kind === "video"
             ? <video src={value} className="h-28 w-auto max-w-full rounded-xl border border-border" muted />
             : <img src={value} alt="preview" className="h-28 w-auto max-w-full rounded-xl border border-border object-cover" onError={(e) => { (e.currentTarget as HTMLImageElement).style.opacity = "0.3"; }} />}
-          <button type="button" onClick={() => onChange("")} className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-card border border-border grid place-items-center text-muted-foreground hover:text-destructive shadow" title="Remove">
+          <button type="button" onClick={() => onChange("")} className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-card border border-border grid place-items-center text-muted-foreground hover:text-destructive shadow" title="Remove" aria-label="Remove media">
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
@@ -72,7 +72,7 @@ const ImageUpload = ({ value, onChange, kind = "image" }: Props) => {
       </div>
       <div className="flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 focus-within:ring-2 focus-within:ring-primary/40">
         <Link2 className="w-4 h-4 text-muted-foreground shrink-0" />
-        <input type="text" value={value} onChange={(e) => onChange(e.target.value)} placeholder="…or paste a URL" className="w-full bg-transparent py-2 text-sm text-foreground outline-none" />
+        <input type="text" aria-label="Media URL" value={value} onChange={(e) => onChange(e.target.value)} placeholder="…or paste a URL" className="w-full bg-transparent py-2 text-sm text-foreground outline-none" />
       </div>
 
       {libOpen && (

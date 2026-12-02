@@ -116,7 +116,7 @@ const Kpi = ({ icon: Icon, label, value, hint }: { icon: typeof Layers; label: s
       <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</span>
     </div>
     <div className="text-3xl font-bold font-display text-foreground tabular-nums">
-      {typeof value === "number" ? value : <span className="text-muted-foreground/40">—</span>}
+      {typeof value === "number" ? value : <span className="text-muted-foreground">—</span>}
     </div>
     <div className="text-xs text-muted-foreground mt-1">{hint}</div>
   </div>
@@ -176,7 +176,7 @@ const AdminHome = () => {
       <div className="grid lg:grid-cols-3 gap-6 items-start">
         {/* Section cards */}
         <div className="lg:col-span-2">
-          <h2 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground/70 mb-3">Manage content</h2>
+          <h2 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground mb-3">Manage content</h2>
           <div className="grid sm:grid-cols-2 gap-3.5">
             {CARDS.map((c) => {
               const stat = c.table && d?.perTable ? d.perTable[c.table] : undefined;
@@ -218,7 +218,7 @@ const AdminHome = () => {
         {canViewActivity && (
           <div>
             <div className="flex items-center gap-2 mb-3">
-              <h2 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground/70">Recent activity</h2>
+              <h2 className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Recent activity</h2>
               <Link to="/admin/content/activity" className="text-[11px] font-semibold text-primary hover:underline ml-auto">View all</Link>
             </div>
             <div className="rounded-2xl border border-border bg-card p-2 shadow-card">

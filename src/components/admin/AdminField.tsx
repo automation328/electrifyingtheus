@@ -2,7 +2,7 @@
 // from the editor. The "image" type reuses ImageUpload (upload or paste URL);
 // "markdown" adds a live preview toggle.
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Eye, Pencil } from "lucide-react";
@@ -20,13 +20,18 @@ interface Props {
 
 const AdminField = ({ field, value, onChange }: Props) => {
   const [preview, setPreview] = useState(false);
+  // One id ties the visible label, the control and its help text together
+  // (WCAG 1.3.1 / 4.1.2: the label is the field's accessible name).
+  const id = useId();
+  const helpId = field.help ? `${id}-help` : undefined;
+  const a11y = { id, "aria-required": field.required || undefined, "aria-describedby": helpId };
   const label = (
-    <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
+    <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">
       {field.label}
       {field.required && <span className="text-destructive ml-1">*</span>}
     </label>
   );
-  const help = field.help && <p className="text-xs text-muted-foreground mt-1">{field.help}</p>;
+  const help = field.help && <p id={helpId} className="text-xs text-muted-foreground mt-1">{field.help}</p>;
 
   if (field.type === "boolean") {
     return (
@@ -35,13 +40,15 @@ const AdminField = ({ field, value, onChange }: Props) => {
           type="button"
           role="switch"
           aria-checked={!!value}
+          aria-labelledby={`${id}-lbl`}
+          aria-describedby={helpId}
           onClick={() => onChange(!value)}
           className={`relative w-11 h-6 rounded-full transition-colors ${value ? "gradient-hero" : "bg-muted"}`}
         >
           <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${value ? "translate-x-5" : ""}`} />
         </button>
-        <span className="text-sm font-medium text-foreground">{field.label}</span>
-        {field.help && <span className="text-xs text-muted-foreground">— {field.help}</span>}
+        <span id={`${id}-lbl`} className="text-sm font-medium text-foreground">{field.label}</span>
+        {field.help && <span id={helpId} className="text-xs text-muted-foreground">— {field.help}</span>}
       </div>
     );
   }
@@ -50,7 +57,7 @@ const AdminField = ({ field, value, onChange }: Props) => {
     return (
       <div>
         {label}
-        <select value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+        <select {...a11y} value={String(value ?? "")} onChange={(e) => onChange(e.target.value)} className={inputClass}>
           {field.options?.map((o) => (
             <option key={o.value} value={o.value}>{o.label}</option>
           ))}
@@ -65,6 +72,7 @@ const AdminField = ({ field, value, onChange }: Props) => {
       <div>
         {label}
         <input
+          {...a11y}
           type="number"
           value={value === "" || value === null || value === undefined ? "" : Number(value)}
           onChange={(e) => onChange(e.target.value === "" ? "" : Number(e.target.value))}
@@ -81,6 +89,7 @@ const AdminField = ({ field, value, onChange }: Props) => {
       <div>
         {label}
         <input
+          {...a11y}
           type="date"
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
@@ -105,7 +114,7 @@ const AdminField = ({ field, value, onChange }: Props) => {
     return (
       <div>
         <div className="flex items-center justify-between mb-1.5">
-          <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <label htmlFor={id} className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             {field.label}
             {field.required && <span className="text-destructive ml-1">*</span>}
           </label>
@@ -126,6 +135,7 @@ const AdminField = ({ field, value, onChange }: Props) => {
           </div>
         ) : (
           <textarea
+            {...a11y}
             value={String(value ?? "")}
             onChange={(e) => onChange(e.target.value)}
             placeholder={field.placeholder}
@@ -143,6 +153,7 @@ const AdminField = ({ field, value, onChange }: Props) => {
     <div>
       {label}
       <input
+        {...a11y}
         type="text"
         value={String(value ?? "")}
         onChange={(e) => onChange(e.target.value)}

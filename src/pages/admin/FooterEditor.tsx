@@ -27,9 +27,9 @@ const LinkList = ({ links, onChange }: { links: FooterLink[]; onChange: (l: Foot
         <input aria-label="Link label" value={l.label} onChange={(e) => onChange(links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="Label" className={input} />
         <input aria-label="Link URL" value={l.href} onChange={(e) => onChange(links.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} placeholder="/route, #anchor, https://…" className={`${input} font-mono`} />
         <div className="flex items-center gap-0.5">
-          <button onClick={() => onChange(move(links, i, -1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted"><ArrowUp className="w-4 h-4" /></button>
-          <button onClick={() => onChange(move(links, i, 1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted"><ArrowDown className="w-4 h-4" /></button>
-          <button onClick={() => onChange(links.filter((_, j) => j !== i))} className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted"><Trash2 className="w-4 h-4" /></button>
+          <button aria-label="Move link up" onClick={() => onChange(move(links, i, -1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted"><ArrowUp className="w-4 h-4" /></button>
+          <button aria-label="Move link down" onClick={() => onChange(move(links, i, 1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted"><ArrowDown className="w-4 h-4" /></button>
+          <button aria-label="Remove link" onClick={() => onChange(links.filter((_, j) => j !== i))} className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted"><Trash2 className="w-4 h-4" /></button>
         </div>
       </div>
     ))}
@@ -103,7 +103,7 @@ const FooterEditor = () => {
                 <div key={ci} className="rounded-xl border border-border p-4">
                   <div className="flex items-center gap-2 mb-3">
                     <input aria-label="Column heading" value={col.title} onChange={(e) => up({ columns: c.columns.map((x, j) => (j === ci ? { ...x, title: e.target.value } : x)) })} placeholder="Column heading" className={`${input} font-semibold max-w-xs`} />
-                    <button onClick={() => up({ columns: c.columns.filter((_, j) => j !== ci) })} className="ml-auto p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted" title="Remove column"><Trash2 className="w-4 h-4" /></button>
+                    <button aria-label="Remove column" onClick={() => up({ columns: c.columns.filter((_, j) => j !== ci) })} className="ml-auto p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted" title="Remove column"><Trash2 className="w-4 h-4" /></button>
                   </div>
                   <LinkList links={col.links} onChange={(links) => up({ columns: c.columns.map((x, j) => (j === ci ? { ...x, links } : x)) })} />
                 </div>

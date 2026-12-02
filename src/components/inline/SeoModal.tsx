@@ -30,16 +30,16 @@ const SeoModal = ({ seo, fallbackTitle, fallbackDescription, onChange, onClose }
 
         <div className="space-y-4">
           <div>
-            <label className={lbl}>Title <span className="normal-case font-normal text-muted-foreground/70">· browser tab &amp; social card</span></label>
+            <label className={lbl}>Title <span className="normal-case font-normal text-muted-foreground">· browser tab &amp; social card</span></label>
             <input value={seo.title ?? ""} onChange={(e) => set({ title: e.target.value })} placeholder={fallbackTitle || "Page title"} className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm" />
           </div>
           <div>
-            <label className={lbl}>Description <span className="normal-case font-normal text-muted-foreground/70">· ~155 characters</span></label>
+            <label className={lbl}>Description <span className="normal-case font-normal text-muted-foreground">· ~155 characters</span></label>
             <textarea value={seo.description ?? ""} onChange={(e) => set({ description: e.target.value })} placeholder={fallbackDescription || "A short summary shown in search results and link previews."} rows={3} className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm resize-y" />
             <div className="mt-1 text-[11px] text-muted-foreground">{(seo.description ?? "").length}/160</div>
           </div>
           <div>
-            <label className={lbl}>Share image <span className="normal-case font-normal text-muted-foreground/70">· 1200×630 recommended</span></label>
+            <label className={lbl}>Share image <span className="normal-case font-normal text-muted-foreground">· 1200×630 recommended</span></label>
             {seo.image ? (
               <div className="flex items-center gap-3">
                 <img src={seo.image} alt="" className="w-28 h-16 object-cover rounded-lg border border-border" />

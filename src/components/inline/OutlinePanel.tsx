@@ -43,12 +43,12 @@ const Node = ({ block, depth }: { block: PageBlock; depth: number }) => {
     <div>
       <div className="flex items-center gap-1 rounded-md hover:bg-neutral-100" style={{ paddingLeft: depth * 12 }}>
         {hasKids ? (
-          <button onClick={() => setOpen((o) => !o)} className="p-0.5 text-neutral-400 hover:text-neutral-700">
+          <button onClick={() => setOpen((o) => !o)} className="p-0.5 text-neutral-600 hover:text-neutral-700">
             {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         ) : <span className="w-4" />}
         <button onClick={() => jump(block.id)} className="flex-1 flex items-center gap-1.5 py-1 pr-2 text-left text-xs text-neutral-700 hover:text-primary truncate">
-          {block.type === "container" && <Layers className="w-3 h-3 shrink-0 text-neutral-400" />}
+          {block.type === "container" && <Layers className="w-3 h-3 shrink-0 text-neutral-600" />}
           <span className="truncate">{rowLabel(block)}</span>
         </button>
       </div>
@@ -72,10 +72,10 @@ const OutlinePanel = ({ blocks }: { blocks: PageBlock[] }) => {
     <div className="fixed bottom-4 left-4 z-[70]">
       {open && (
         <div className="mb-2 w-64 max-h-[60vh] overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-2 shadow-2xl ring-1 ring-black/5">
-          <div className="px-1.5 pb-1.5 mb-1 border-b border-neutral-100 text-[11px] font-bold uppercase tracking-wide text-neutral-400">Page outline</div>
+          <div className="px-1.5 pb-1.5 mb-1 border-b border-neutral-100 text-[11px] font-bold uppercase tracking-wide text-neutral-600">Page outline</div>
           {groups.map((g) => (
             <div key={g.slot} className="mb-1.5">
-              <div className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">{slotName(g.slot)}</div>
+              <div className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-600">{slotName(g.slot)}</div>
               {g.items.map((b) => <Node key={b.id} block={b} depth={0} />)}
             </div>
           ))}

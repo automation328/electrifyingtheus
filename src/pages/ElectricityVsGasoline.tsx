@@ -128,7 +128,7 @@ const SourceChip = ({ src }: { src: SourceMeta }) => (
     <PopoverTrigger asChild>
       <button
         type="button"
-        className="inline-flex items-center text-muted-foreground/60 hover:text-primary transition-colors align-middle"
+        className="inline-flex items-center text-muted-foreground hover:text-primary transition-colors align-middle"
         aria-label="Show data source"
       >
         <Info className="w-3.5 h-3.5" />

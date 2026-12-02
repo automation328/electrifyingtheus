@@ -75,13 +75,13 @@ const LinkPicker = ({ value, onChange, placeholder = "Link (/page or https://…
           <div className="fixed inset-0 z-[95]" onClick={() => setOpen(false)} />
           <div className="absolute left-0 top-full mt-1 z-[96] w-72 max-h-72 overflow-y-auto rounded-xl border border-neutral-200 bg-white p-2 shadow-2xl ring-1 ring-black/5">
             <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 bg-neutral-50 px-2 py-1 mb-1.5 sticky top-0">
-              <Search className="w-3.5 h-3.5 text-neutral-400" />
+              <Search className="w-3.5 h-3.5 text-neutral-600" />
               <input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search pages…" className="w-full bg-transparent text-xs outline-none" />
             </div>
-            {groups.length === 0 && <div className="px-2 py-3 text-xs text-neutral-400 text-center">No pages match.</div>}
+            {groups.length === 0 && <div className="px-2 py-3 text-xs text-neutral-600 text-center">No pages match.</div>}
             {groups.map((g) => (
               <div key={g.group} className="mb-1">
-                <div className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-400">{g.group}</div>
+                <div className="px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-600">{g.group}</div>
                 {g.items.map((l) => (
                   <button
                     key={l.path}
@@ -89,7 +89,7 @@ const LinkPicker = ({ value, onChange, placeholder = "Link (/page or https://…
                     className={`w-full text-left rounded-lg px-2 py-1.5 hover:bg-primary/5 ${value === l.path ? "bg-primary/10" : ""}`}
                   >
                     <div className="text-xs font-medium text-neutral-800 truncate">{l.label}</div>
-                    <div className="text-[10px] text-neutral-400 truncate">{l.path}</div>
+                    <div className="text-[10px] text-neutral-600 truncate">{l.path}</div>
                   </button>
                 ))}
               </div>

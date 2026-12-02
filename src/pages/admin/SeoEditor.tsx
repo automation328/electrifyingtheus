@@ -109,7 +109,7 @@ const SeoEditor = () => {
       ) : (
         <div className="space-y-6">
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground/70">Identity</div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Identity</div>
             <Field label="Site name" value={form.siteName} onChange={(v) => set({ siteName: v })} hint="Your brand, shown in link previews." />
             <Field
               label="Title template" value={form.titleTemplate} onChange={(v) => set({ titleTemplate: v })}
@@ -124,7 +124,7 @@ const SeoEditor = () => {
           </div>
 
           <div className="rounded-2xl border border-border bg-card p-6 shadow-sm space-y-5">
-            <div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground/70">Fallbacks</div>
+            <div className="text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Fallbacks</div>
             <Field
               label="Default title" value={form.defaultTitle} onChange={(v) => set({ defaultTitle: v })} max={60}
               hint="Used for the home page and any page with no title of its own."

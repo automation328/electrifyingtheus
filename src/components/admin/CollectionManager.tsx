@@ -783,7 +783,7 @@ const CollectionManager = ({ config }: { config: CollectionConfig }) => {
         <div className="space-y-6">
           {groups.map(([g, gr]) => (
             <div key={g || "—"}>
-              <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">{config.groupLabels?.[g] ?? g ?? "Other"} <span className="text-muted-foreground/60">· {gr.length}</span></h2>
+              <h2 className="text-xs font-bold uppercase tracking-wide text-muted-foreground mb-2">{config.groupLabels?.[g] ?? g ?? "Other"} <span className="text-muted-foreground">· {gr.length}</span></h2>
               <ul className="space-y-2">{gr.map(renderRow)}</ul>
             </div>
           ))}

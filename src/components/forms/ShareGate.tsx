@@ -279,7 +279,7 @@ const ShareGate = ({
           )}
 
           <details className="mt-1 group">
-            <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80 hover:text-muted-foreground">
+            <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-muted-foreground">
               Disclaimer
             </summary>
             {disclaimer && (

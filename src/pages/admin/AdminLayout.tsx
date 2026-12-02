@@ -80,7 +80,7 @@ const AdminLayout = () => {
         <nav className="flex-1 overflow-y-auto p-3 space-y-3">
           {visibleGroups.map((group, gi) => (
             <div key={gi} className="space-y-1">
-              {group.label && <div className="px-3 pt-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground/70">{group.label}</div>}
+              {group.label && <div className="px-3 pt-1 text-[10px] font-bold uppercase tracking-wide text-muted-foreground">{group.label}</div>}
               {group.items.map((item) => (
             <NavLink
               key={item.to}

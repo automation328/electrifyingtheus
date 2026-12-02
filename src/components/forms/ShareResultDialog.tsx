@@ -284,7 +284,7 @@ const ShareResultDialog = ({
 
           {disclaimer && (
             <details className="group">
-              <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80 hover:text-muted-foreground">
+              <summary className="cursor-pointer select-none text-[10px] font-semibold uppercase tracking-wider text-muted-foreground hover:text-muted-foreground">
                 Disclaimer
               </summary>
               <p className="mt-1.5 text-[10px] leading-relaxed text-muted-foreground whitespace-pre-line">

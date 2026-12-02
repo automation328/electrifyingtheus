@@ -617,11 +617,11 @@ const BlockBody = ({ block, ctx }: { block: PageBlock; ctx: InlineEditContextVal
               <ImageUpload value={block.src ?? ""} onChange={(url) => up({ src: url })} />
               <div className="mt-4 space-y-3">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Alt text <span className="normal-case font-normal text-muted-foreground/70">· describes the image for screen readers &amp; SEO</span></label>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Alt text <span className="normal-case font-normal text-muted-foreground">· describes the image for screen readers &amp; SEO</span></label>
                   <input value={block.alt ?? ""} onChange={(e) => up({ alt: e.target.value })} placeholder="e.g. An electric bus charging at a depot" className="w-full rounded-xl border border-border bg-background px-3 py-2.5 text-sm" />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Link <span className="normal-case font-normal text-muted-foreground/70">· optional — make the image clickable</span></label>
+                  <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Link <span className="normal-case font-normal text-muted-foreground">· optional — make the image clickable</span></label>
                   <LinkPicker value={block.href ?? ""} onChange={(v) => up({ href: v })} />
                 </div>
               </div>
@@ -1139,7 +1139,7 @@ const BlockBody = ({ block, ctx }: { block: PageBlock; ctx: InlineEditContextVal
           {(stars > 0 || editing) && (
             <div className="mb-3 inline-flex items-center gap-0.5" role={!editing && stars > 0 ? "img" : undefined} aria-label={!editing && stars > 0 ? `${stars} out of 5 stars` : undefined}>
               {[1, 2, 3, 4, 5].map((i) => editing
-                ? <button key={i} onClick={() => up({ num: stars === i ? 0 : i })} title={`${i} star${i > 1 ? "s" : ""} (click again to clear)`}><Star aria-hidden="true" className={`w-5 h-5 ${i <= stars ? "fill-amber-400 text-amber-400" : "text-muted-foreground/50"}`} /></button>
+                ? <button key={i} onClick={() => up({ num: stars === i ? 0 : i })} title={`${i} star${i > 1 ? "s" : ""} (click again to clear)`}><Star aria-hidden="true" className={`w-5 h-5 ${i <= stars ? "fill-amber-400 text-amber-400" : "text-muted-foreground"}`} /></button>
                 : <Star key={i} aria-hidden="true" className={`w-5 h-5 ${i <= stars ? "fill-amber-400 text-amber-400" : "text-muted-foreground/30"}`} />)}
               {editing && <span className="ml-2 text-xs text-muted-foreground">Rating {stars || "off"}</span>}
             </div>
@@ -1438,7 +1438,7 @@ const BlockBody = ({ block, ctx }: { block: PageBlock; ctx: InlineEditContextVal
             <div className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg border border-border bg-background/80 px-2 py-1.5 text-xs">
               <span className="text-muted-foreground">Columns</span>
               {[1, 2, 3, 4].map((n) => <button key={n} onClick={() => up({ cols: n, colRatio: undefined })} className={`px-2 py-0.5 rounded ${cols === n ? "gradient-hero text-white" : "text-muted-foreground hover:bg-muted"}`}>{n}</button>)}
-              <span className="text-muted-foreground/70" title="Columns on mobile"><Smartphone className="w-3 h-3 inline" /></span>
+              <span className="text-muted-foreground" title="Columns on mobile"><Smartphone className="w-3 h-3 inline" /></span>
               {[1, 2].map((n) => <button key={n} onClick={() => up({ colsMobile: n })} className={`px-1.5 py-0.5 rounded ${(block.colsMobile ?? 1) === n ? "gradient-hero text-white" : "text-muted-foreground hover:bg-muted"}`}>{n}</button>)}
               {RATIO_KEYS[cols] && (
                 <>
@@ -1689,7 +1689,7 @@ const StyleFields = ({ block, up }: { block: PageBlock; up: (p: Partial<PageBloc
         </div>
 
         <div>
-          <label className={lbl}>Hover effect <span className="normal-case font-normal text-muted-foreground/70">· on the live page</span></label>
+          <label className={lbl}>Hover effect <span className="normal-case font-normal text-muted-foreground">· on the live page</span></label>
           <div className="inline-flex gap-1">
             {(["none", "lift", "zoom", "glow"] as const).map((hv) => (
               <button key={hv} onClick={() => setStyle({ hover: hv })} className={`px-2.5 py-1 rounded-lg text-xs capitalize ${(s.hover ?? "none") === hv ? "gradient-hero text-white" : "border border-border text-muted-foreground hover:bg-muted"}`}>{hv}</button>
@@ -1698,7 +1698,7 @@ const StyleFields = ({ block, up }: { block: PageBlock; up: (p: Partial<PageBloc
         </div>
 
         <div>
-          <label className={lbl}>Entrance animation <span className="normal-case font-normal text-muted-foreground/70">· plays on scroll-in</span></label>
+          <label className={lbl}>Entrance animation <span className="normal-case font-normal text-muted-foreground">· plays on scroll-in</span></label>
           <div className="inline-flex flex-wrap gap-1">
             {(["none", "fade", "up", "left", "right", "zoom"] as const).map((an) => (
               <button key={an} onClick={() => setStyle({ anim: an })} className={`px-2.5 py-1 rounded-lg text-xs capitalize ${(s.anim ?? "none") === an ? "gradient-hero text-white" : "border border-border text-muted-foreground hover:bg-muted"}`}>{an === "up" ? "Slide up" : an === "left" ? "Slide L" : an === "right" ? "Slide R" : an}</button>
@@ -1713,7 +1713,7 @@ const StyleFields = ({ block, up }: { block: PageBlock; up: (p: Partial<PageBloc
         </div>
 
         <div>
-          <label className={lbl}>Mobile alignment <span className="normal-case font-normal text-muted-foreground/70">· overrides alignment on small screens</span></label>
+          <label className={lbl}>Mobile alignment <span className="normal-case font-normal text-muted-foreground">· overrides alignment on small screens</span></label>
           <div className="inline-flex gap-1">
             <button onClick={() => up({ alignMobile: undefined })} className={`px-2.5 py-1 rounded-lg text-xs ${!block.alignMobile ? "gradient-hero text-white" : "border border-border text-muted-foreground hover:bg-muted"}`}>Same</button>
             {(["left", "center", "right"] as const).map((a) => (
@@ -1732,7 +1732,7 @@ const StyleFields = ({ block, up }: { block: PageBlock; up: (p: Partial<PageBloc
         </div>
 
         <div>
-          <label className={lbl}>Anchor <span className="normal-case font-normal text-muted-foreground/70">· jump link target (buttons can link to #id)</span></label>
+          <label className={lbl}>Anchor <span className="normal-case font-normal text-muted-foreground">· jump link target (buttons can link to #id)</span></label>
           <div className="flex items-center gap-1.5">
             <span className="text-muted-foreground text-sm">#</span>
             <input value={block.anchor ?? ""} onChange={(e) => up({ anchor: slugifyAnchor(e.target.value) })} placeholder="pricing" className="flex-1 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm font-mono" />
@@ -1801,9 +1801,9 @@ const Toolbar = ({ block, ctx, onStyle, onDragHandle }: { block: PageBlock; ctx:
           <>
             <div className="fixed inset-0 z-[95]" onClick={() => setQuickOpen(false)} />
             <div className="absolute right-0 top-8 z-[96] w-52 rounded-xl border border-neutral-200 bg-white p-2.5 shadow-2xl ring-1 ring-black/5 text-left" onClick={(e) => e.stopPropagation()}>
-              <div className="text-[10px] font-bold uppercase tracking-wide text-neutral-400 mb-1">Text</div>
+              <div className="text-[10px] font-bold uppercase tracking-wide text-neutral-600 mb-1">Text</div>
               <div className="flex flex-wrap gap-1 mb-2">{TEXT_SWATCHES.map(([n, v]) => <Swatch key={n} value={v} active={(s.color ?? "") === v} onClick={() => setStyle({ color: v })} />)}</div>
-              <div className="text-[10px] font-bold uppercase tracking-wide text-neutral-400 mb-1">Background</div>
+              <div className="text-[10px] font-bold uppercase tracking-wide text-neutral-600 mb-1">Background</div>
               <div className="flex flex-wrap gap-1">{BG_SWATCHES.map(([n, v]) => <Swatch key={n} value={v} active={(s.bg ?? "") === v && !s.gradient} onClick={() => setStyle({ bg: v, bgImage: "", gradient: undefined })} />)}</div>
             </div>
           </>

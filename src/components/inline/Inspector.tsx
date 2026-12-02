@@ -82,17 +82,17 @@ const Node = ({ block, depth, activeId, onSelect, ctx }: { block: PageBlock; dep
   const hasKids = block.type === "container" && kids.length > 0;
   const isActive = activeId === block.id;
   const hidden = !!(block.hideMobile && block.hideDesktop);
-  const abtn = "p-1 rounded text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200/70";
+  const abtn = "p-1 rounded text-neutral-600 hover:text-neutral-700 hover:bg-neutral-200/70";
   return (
     <div>
       <div className={`group/row flex items-center gap-1 rounded-md ${isActive ? "bg-primary/10" : "hover:bg-neutral-100"}`} style={{ paddingLeft: depth * 12 }}>
         {hasKids ? (
-          <button onClick={() => setOpen((o) => !o)} className="p-0.5 text-neutral-400 hover:text-neutral-700">
+          <button onClick={() => setOpen((o) => !o)} className="p-0.5 text-neutral-600 hover:text-neutral-700">
             {open ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronRight className="w-3.5 h-3.5" />}
           </button>
         ) : <span className="w-4" />}
-        <button onClick={() => onSelect(block.id)} className={`flex-1 flex items-center gap-1.5 py-1 pr-1 text-left text-xs truncate ${isActive ? "text-primary font-semibold" : hidden ? "text-neutral-400 line-through" : "text-neutral-700 hover:text-primary"}`}>
-          {block.type === "container" && <LayersIcon className="w-3 h-3 shrink-0 text-neutral-400" />}
+        <button onClick={() => onSelect(block.id)} className={`flex-1 flex items-center gap-1.5 py-1 pr-1 text-left text-xs truncate ${isActive ? "text-primary font-semibold" : hidden ? "text-neutral-600 line-through" : "text-neutral-700 hover:text-primary"}`}>
+          {block.type === "container" && <LayersIcon className="w-3 h-3 shrink-0 text-neutral-600" />}
           <span className="truncate">{rowLabel(block)}</span>
         </button>
         <div className="flex items-center pr-1 opacity-0 group-hover/row:opacity-100 transition-opacity">
@@ -100,7 +100,7 @@ const Node = ({ block, depth, activeId, onSelect, ctx }: { block: PageBlock; dep
             {hidden ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
           </button>
           <button className={abtn} title="Duplicate" onClick={() => ctx.duplicateBlock(block.id)}><Copy className="w-3.5 h-3.5" /></button>
-          <button className="p-1 rounded text-neutral-400 hover:text-red-600 hover:bg-red-50" title="Delete" onClick={() => { ctx.removeBlock(block.id); if (activeId === block.id) ctx.setActive(null); }}><Trash2 className="w-3.5 h-3.5" /></button>
+          <button className="p-1 rounded text-neutral-600 hover:text-red-600 hover:bg-red-50" title="Delete" onClick={() => { ctx.removeBlock(block.id); if (activeId === block.id) ctx.setActive(null); }}><Trash2 className="w-3.5 h-3.5" /></button>
         </div>
       </div>
       {hasKids && open && kids.map((c) => <Node key={c.id} block={c} depth={depth + 1} activeId={activeId} onSelect={onSelect} ctx={ctx} />)}
@@ -147,7 +147,7 @@ const Inspector = ({ blocks, slots = ["end"] }: { blocks: PageBlock[]; slots?: s
         <button onClick={() => setTab("settings")} className={tabBtn("settings")}><SlidersHorizontal className="w-3.5 h-3.5" /> Settings</button>
         <button onClick={() => setTab("layers")} className={tabBtn("layers")}><ListTree className="w-3.5 h-3.5" /> Layers</button>
         {(active || heroSelected) && (
-          <button onClick={() => ctx.setActive(null)} className="ml-auto p-1.5 rounded-md text-neutral-400 hover:bg-neutral-100 hover:text-neutral-700" title="Deselect block">
+          <button onClick={() => ctx.setActive(null)} className="ml-auto p-1.5 rounded-md text-neutral-600 hover:bg-neutral-100 hover:text-neutral-700" title="Deselect block">
             <X className="w-4 h-4" />
           </button>
         )}
@@ -156,8 +156,9 @@ const Inspector = ({ blocks, slots = ["end"] }: { blocks: PageBlock[]; slots?: s
       {/* Add — always available, so the tools are on screen with nothing selected. */}
       <div data-panel="add" className={`flex-1 min-h-0 flex-col ${tab === "add" ? "flex" : "hidden"}`}>
         <div className="px-3 pt-3 shrink-0">
-          <label className="block text-[10px] font-bold uppercase tracking-wide text-neutral-400 mb-1">Add to</label>
+          <label htmlFor="inspector-add-slot" className="block text-[10px] font-bold uppercase tracking-wide text-neutral-600 mb-1">Add to</label>
           <select
+            id="inspector-add-slot"
             value={addSlot}
             onChange={(e) => setAddSlot(e.target.value)}
             className="w-full rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-xs text-neutral-700"
@@ -172,10 +173,10 @@ const Inspector = ({ blocks, slots = ["end"] }: { blocks: PageBlock[]; slots?: s
       <div data-panel="settings" className={`flex-1 overflow-y-auto ${tab === "settings" ? "" : "hidden"}`}>
         {active || heroSelected ? (
           <div className="flex items-center gap-2 px-3 h-11 border-b border-neutral-100 sticky top-0 bg-white z-10">
-            <span className="text-[11px] font-bold uppercase tracking-wide text-neutral-400 truncate">{active ? `${typeLabel(active.type)} settings` : "Hero settings"}</span>
+            <span className="text-[11px] font-bold uppercase tracking-wide text-neutral-600 truncate">{active ? `${typeLabel(active.type)} settings` : "Hero settings"}</span>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-xs text-neutral-400">
+          <div className="flex flex-col items-center gap-3 px-6 py-10 text-center text-xs text-neutral-600">
             <MousePointerClick className="w-6 h-6" />
             Click anything on the page to edit its settings here.
             <button onClick={() => setTab("add")} className="inline-flex items-center gap-1.5 rounded-lg bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary hover:bg-primary/20">
@@ -190,19 +191,19 @@ const Inspector = ({ blocks, slots = ["end"] }: { blocks: PageBlock[]; slots?: s
       <div data-panel="layers" className={`flex-1 overflow-y-auto p-2 ${tab === "layers" ? "" : "hidden"}`}>
         {/* The page's own hero, listed first — it sits above every block. */}
         <div className="mb-2">
-          <div className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Page header</div>
+          <div className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-600">Page header</div>
           <div className={`group/row flex items-center gap-1 rounded-md ${heroSelected ? "bg-primary/10" : "hover:bg-neutral-100"}`}>
             <span className="w-4" />
             <button
               onClick={() => { ctx.setActive(HERO_ID); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-              className={`flex-1 flex items-center gap-1.5 py-1 pr-1 text-left text-xs truncate ${heroSelected ? "text-primary font-semibold" : hero?.hidden ? "text-neutral-400 line-through" : "text-neutral-700 hover:text-primary"}`}
+              className={`flex-1 flex items-center gap-1.5 py-1 pr-1 text-left text-xs truncate ${heroSelected ? "text-primary font-semibold" : hero?.hidden ? "text-neutral-600 line-through" : "text-neutral-700 hover:text-primary"}`}
             >
-              <Crown className="w-3 h-3 shrink-0 text-neutral-400" />
+              <Crown className="w-3 h-3 shrink-0 text-neutral-600" />
               <span className="truncate">Hero</span>
             </button>
             <div className="flex items-center pr-1 opacity-0 group-hover/row:opacity-100 transition-opacity">
               <button
-                className="p-1 rounded text-neutral-400 hover:text-neutral-700 hover:bg-neutral-200/70"
+                className="p-1 rounded text-neutral-600 hover:text-neutral-700 hover:bg-neutral-200/70"
                 title={hero?.hidden ? "Bring the hero back" : "Delete the hero section"}
                 onClick={() => ctx.set("hero", { ...(hero ?? {}), hidden: !hero?.hidden })}
               >
@@ -212,11 +213,11 @@ const Inspector = ({ blocks, slots = ["end"] }: { blocks: PageBlock[]; slots?: s
           </div>
         </div>
         {blocks.length === 0 ? (
-          <div className="px-3 py-10 text-center text-xs text-neutral-400">No blocks yet. Use “Add block” to start building.</div>
+          <div className="px-3 py-10 text-center text-xs text-neutral-600">No blocks yet. Use “Add block” to start building.</div>
         ) : (
           groups.map((g) => (
             <div key={g.slot} className="mb-2">
-              <div className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-400">{slotName(g.slot)}</div>
+              <div className="px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-neutral-600">{slotName(g.slot)}</div>
               {g.items.map((b) => <Node key={b.id} block={b} depth={0} activeId={ctx.activeId} onSelect={selectAndJump} ctx={ctx} />)}
             </div>
           ))
