@@ -194,6 +194,13 @@ describe("merging gallery rows with the curated seed", () => {
     expect(merged.videos.filter((v) => key(v) === key(curatedVideo))).toHaveLength(1);
   });
 
+  it("keeps the curated captions on a CMS row of the same video (WCAG 1.2.2)", () => {
+    const testimonial = GALLERY_VIDEOS.find((v) => v.captions)!;
+    const { captions: _drop, ...asRow } = testimonial;
+    const merged = mergeGallery({ photos: [], videos: [asRow] });
+    expect(merged.videos[0].captions).toBe(testimonial.captions);
+  });
+
   it("and the row wins, so a CMS edit is what shows", () => {
     const asRow: GalleryVideo = { ...curatedVideo, title: "Renamed in the CMS" };
     const merged = mergeGallery({ photos: [], videos: [asRow] });

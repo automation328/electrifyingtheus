@@ -116,8 +116,8 @@ const UsersManager = () => {
       <div className="rounded-2xl border border-border bg-card p-5 mb-5">
         <h2 className="font-bold font-display text-foreground mb-3 flex items-center gap-2"><UserPlus className="w-4 h-4 text-primary" /> Add a user</h2>
         <div className="flex flex-col sm:flex-row gap-2">
-          <input value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} type="email" placeholder="teammate@company.com" className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm" />
-          <select value={role} onChange={(e) => setRole(e.target.value as EditorRole)} className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm">
+          <input aria-label="New editor email" value={email} onChange={(e) => setEmail(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") add(); }} type="email" placeholder="teammate@company.com" className="flex-1 rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm" />
+          <select aria-label="Role for the new editor" value={role} onChange={(e) => setRole(e.target.value as EditorRole)} className="rounded-xl border border-border bg-background px-3 py-2.5 text-sm">
             {ROLE_INFO.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
           </select>
           <button onClick={add} disabled={busy || !email.trim()} className="inline-flex items-center justify-center gap-2 rounded-xl gradient-hero text-white font-semibold px-5 py-2.5 text-sm hover:opacity-90 disabled:opacity-60">
@@ -171,7 +171,7 @@ const UsersManager = () => {
                   <div className="text-xs text-muted-foreground">Added {new Date(row.created_at).toLocaleDateString()}</div>
                 </div>
                 <span className={`text-[10px] uppercase font-bold tracking-wide rounded-full px-2 py-0.5 ${roleTone(row.role)}`}>{ROLE_LABEL[row.role] ?? row.role}</span>
-                <select value={row.role} onChange={(e) => changeRole(row, e.target.value as EditorRole)} disabled={isMe} title={isMe ? "You can't change your own role" : "Change role"} className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm disabled:opacity-50">
+                <select aria-label={`Role for ${row.email}`} value={row.role} onChange={(e) => changeRole(row, e.target.value as EditorRole)} disabled={isMe} title={isMe ? "You can't change your own role" : "Change role"} className="rounded-lg border border-border bg-background px-2 py-1.5 text-sm disabled:opacity-50">
                   {ROLE_INFO.map((r) => <option key={r.value} value={r.value}>{r.label}</option>)}
                 </select>
                 <button onClick={() => setPassword(row)} className="p-2 rounded-lg text-muted-foreground hover:text-primary hover:bg-muted" title="Set a new temporary password"><KeyRound className="w-4 h-4" /></button>

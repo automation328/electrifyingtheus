@@ -730,7 +730,7 @@ const CollectionManager = ({ config }: { config: CollectionConfig }) => {
         {!isLoading && inTab.length > 4 && (
           <div className="mt-3 flex items-center gap-1.5 rounded-lg border border-border bg-background px-2.5 py-1.5 max-w-xs focus-within:ring-2 focus-within:ring-primary/40">
             <Search className="w-4 h-4 text-muted-foreground shrink-0" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${config.plural.toLowerCase()}…`} className="w-full bg-transparent text-sm text-foreground outline-none" />
+            <input aria-label={`Search ${config.plural.toLowerCase()}`} value={query} onChange={(e) => setQuery(e.target.value)} placeholder={`Search ${config.plural.toLowerCase()}…`} className="w-full bg-transparent text-sm text-foreground outline-none" />
             {query && <button onClick={() => setQuery("")} className="text-muted-foreground hover:text-foreground" title="Clear search"><X className="w-3.5 h-3.5" /></button>}
           </div>
         )}

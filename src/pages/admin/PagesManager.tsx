@@ -68,9 +68,9 @@ const FORM_KEYS: (keyof PageOverride)[] = [
 
 const RowTools = ({ onUp, onDown, onDelete }: { onUp: () => void; onDown: () => void; onDelete: () => void }) => (
   <div className="flex items-center gap-1 shrink-0">
-    <button type="button" onClick={onUp} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted" title="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
-    <button type="button" onClick={onDown} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted" title="Move down"><ArrowDown className="w-3.5 h-3.5" /></button>
-    <button type="button" onClick={onDelete} className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted" title="Remove"><Trash2 className="w-3.5 h-3.5" /></button>
+    <button aria-label="Move up" type="button" onClick={onUp} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted" title="Move up"><ArrowUp className="w-3.5 h-3.5" /></button>
+    <button aria-label="Move down" type="button" onClick={onDown} className="p-1.5 rounded-lg text-muted-foreground hover:bg-muted" title="Move down"><ArrowDown className="w-3.5 h-3.5" /></button>
+    <button aria-label="Remove" type="button" onClick={onDelete} className="p-1.5 rounded-lg text-muted-foreground hover:text-destructive hover:bg-muted" title="Remove"><Trash2 className="w-3.5 h-3.5" /></button>
   </div>
 );
 
@@ -164,8 +164,8 @@ const PageEditor = ({
         <div className="space-y-2">
           {stats.map((s, i) => (
             <div key={i} className="flex items-start gap-2">
-              <input className={`${inputClass} max-w-[9rem]`} placeholder="Value" value={s.value} onChange={(e) => { const n = [...stats]; n[i] = { ...s, value: e.target.value }; set({ stats: n }); }} />
-              <input className={inputClass} placeholder="Label" value={s.label} onChange={(e) => { const n = [...stats]; n[i] = { ...s, label: e.target.value }; set({ stats: n }); }} />
+              <input aria-label="Stat value" className={`${inputClass} max-w-[9rem]`} placeholder="Value" value={s.value} onChange={(e) => { const n = [...stats]; n[i] = { ...s, value: e.target.value }; set({ stats: n }); }} />
+              <input aria-label="Stat label" className={inputClass} placeholder="Label" value={s.label} onChange={(e) => { const n = [...stats]; n[i] = { ...s, label: e.target.value }; set({ stats: n }); }} />
               <RowTools onUp={() => set({ stats: move(stats, i, -1) })} onDown={() => set({ stats: move(stats, i, 1) })} onDelete={() => set({ stats: stats.filter((_, k) => k !== i) })} />
             </div>
           ))}
@@ -184,7 +184,7 @@ const PageEditor = ({
             <div key={i} className="rounded-xl border border-border p-4">
               <div className="flex items-center gap-2 mb-2">
                 <span className="text-xs font-bold text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
-                <input className={inputClass} placeholder="Heading" value={sec.heading} onChange={(e) => { const n = [...sections]; n[i] = { ...sec, heading: e.target.value }; set({ sections: n }); }} />
+                <input aria-label="Heading" className={inputClass} placeholder="Heading" value={sec.heading} onChange={(e) => { const n = [...sections]; n[i] = { ...sec, heading: e.target.value }; set({ sections: n }); }} />
                 <RowTools onUp={() => set({ sections: move(sections, i, -1) })} onDown={() => set({ sections: move(sections, i, 1) })} onDelete={() => set({ sections: sections.filter((_, k) => k !== i) })} />
               </div>
               <label className={labelClass}>Body — one paragraph per blank line</label>
@@ -206,8 +206,8 @@ const PageEditor = ({
         <div className="space-y-2">
           {sources.map((s, i) => (
             <div key={i} className="flex items-start gap-2">
-              <input className={inputClass} placeholder="Label" value={s.label} onChange={(e) => { const n = [...sources]; n[i] = { ...s, label: e.target.value }; set({ sources: n }); }} />
-              <input className={inputClass} placeholder="https://…" value={s.url} onChange={(e) => { const n = [...sources]; n[i] = { ...s, url: e.target.value }; set({ sources: n }); }} />
+              <input aria-label="Source label" className={inputClass} placeholder="Label" value={s.label} onChange={(e) => { const n = [...sources]; n[i] = { ...s, label: e.target.value }; set({ sources: n }); }} />
+              <input aria-label="Source URL" className={inputClass} placeholder="https://…" value={s.url} onChange={(e) => { const n = [...sources]; n[i] = { ...s, url: e.target.value }; set({ sources: n }); }} />
               <RowTools onUp={() => set({ sources: move(sources, i, -1) })} onDown={() => set({ sources: move(sources, i, 1) })} onDelete={() => set({ sources: sources.filter((_, k) => k !== i) })} />
             </div>
           ))}
@@ -461,7 +461,7 @@ const PagesManager = () => {
           <div className="w-full max-w-md rounded-2xl border border-border surface p-5 shadow-elevated" onClick={(e) => e.stopPropagation()}>
             <h3 className="font-bold font-display text-foreground mb-3">New page</h3>
             <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Page title</label>
-            <input autoFocus value={newTitle} onChange={(e) => setNewTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") createPage(); }} placeholder="e.g. Fleet Solutions" className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm" />
+            <input aria-label="New page title" autoFocus value={newTitle} onChange={(e) => setNewTitle(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") createPage(); }} placeholder="e.g. Fleet Solutions" className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm" />
             {slug && <p className="text-xs text-muted-foreground mt-2">Address: <span className="font-mono text-foreground">/{slug}</span></p>}
             <div className="mt-4 flex items-center gap-2">
               <button onClick={createPage} disabled={!slug || creating} className="inline-flex items-center gap-2 rounded-xl gradient-hero text-white font-semibold px-5 py-2.5 text-sm hover:opacity-90 disabled:opacity-60">

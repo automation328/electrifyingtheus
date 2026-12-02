@@ -84,8 +84,8 @@ const NavEditor = () => {
             {items.map((it, i) => (
               <li key={i} className="rounded-2xl border border-border bg-card p-3 shadow-card">
                 <div className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
-                  <input value={it.label} onChange={(e) => setField(i, { label: e.target.value })} placeholder="Menu label" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
-                  <input value={it.href} onChange={(e) => setField(i, { href: e.target.value })} placeholder="/route, #anchor, or https://…" className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono" />
+                  <input aria-label="Menu label" value={it.label} onChange={(e) => setField(i, { label: e.target.value })} placeholder="Menu label" className="rounded-lg border border-border bg-background px-3 py-2 text-sm" />
+                  <input aria-label="Menu link URL" value={it.href} onChange={(e) => setField(i, { href: e.target.value })} placeholder="/route, #anchor, or https://…" className="rounded-lg border border-border bg-background px-3 py-2 text-sm font-mono" />
                   <div className="flex items-center gap-0.5">
                     <button onClick={() => update(move(items, i, -1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted" title="Move up"><ArrowUp className="w-4 h-4" /></button>
                     <button onClick={() => update(move(items, i, 1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted" title="Move down"><ArrowDown className="w-4 h-4" /></button>

@@ -305,7 +305,7 @@ const RebatesIncentives = () => {
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-semibold text-muted-foreground">FILTER BY:</span>
                         <Select value={vFilter} onValueChange={(v) => setVFilter(v as VFilter)}>
-                          <SelectTrigger className="h-9 w-44 text-sm">
+                          <SelectTrigger className="min-h-9 w-44 text-sm">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>

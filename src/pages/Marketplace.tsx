@@ -306,10 +306,10 @@ const Marketplace = () => {
 
           {/* What car, on the left; where, on the right. The two questions a
               shopper actually arrives with, in the order they ask them. */}
-          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-3">
               <Select value={makeValue} onValueChange={changeMake}>
-                <SelectTrigger className="h-12 w-full rounded-xl sm:w-48" aria-label="Make">
+                <SelectTrigger className="min-h-12 w-full rounded-xl sm:w-48" aria-label="Make">
                   <SelectValue placeholder="All makes" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
@@ -330,7 +330,7 @@ const Marketplace = () => {
                 onValueChange={changeModel}
                 disabled={makeValue === ANY && modelValue === ANY}
               >
-                <SelectTrigger className="h-12 w-full rounded-xl sm:w-52" aria-label="Model">
+                <SelectTrigger className="min-h-12 w-full rounded-xl sm:w-52" aria-label="Model">
                   <SelectValue placeholder={makeValue === ANY ? "Pick a make first" : `All ${makeValue} models`} />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
@@ -344,7 +344,7 @@ const Marketplace = () => {
               </Select>
 
               <Select value={yearValue} onValueChange={changeYear}>
-                <SelectTrigger className="h-12 w-full rounded-xl sm:w-36" aria-label="Year">
+                <SelectTrigger className="min-h-12 w-full rounded-xl sm:w-36" aria-label="Year">
                   <SelectValue placeholder="All years" />
                 </SelectTrigger>
                 <SelectContent className="max-h-72">
@@ -358,7 +358,7 @@ const Marketplace = () => {
 
             <form
               onSubmit={submit}
-              className="flex w-full flex-col gap-3 sm:flex-row lg:w-auto lg:shrink-0"
+              className="flex w-full flex-col gap-3 sm:flex-row sm:flex-wrap lg:w-auto lg:max-w-full"
             >
               <div className="relative flex-1 lg:w-80">
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
@@ -429,7 +429,7 @@ const Marketplace = () => {
                     <div className="flex items-center gap-2">
                       <span className="hidden text-sm text-muted-foreground sm:inline">Sort by</span>
                       <Select value={sort} onValueChange={changeSort}>
-                        <SelectTrigger className="h-10 w-[210px] rounded-xl" aria-label="Sort listings">
+                        <SelectTrigger className="min-h-10 w-[210px] rounded-xl" aria-label="Sort listings">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent align="end">

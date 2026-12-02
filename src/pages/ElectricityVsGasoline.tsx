@@ -822,13 +822,13 @@ const ElectricityVsGasoline = () => {
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <Select value={gasMake} onValueChange={(mk) => pickMake(mk, gasId, setGasMake, setGasId)}>
-                        <SelectTrigger className="evg-field rounded-xl h-12"><SelectValue placeholder="Make" /></SelectTrigger>
+                        <SelectTrigger className="evg-field rounded-xl min-h-12"><SelectValue placeholder="Make" /></SelectTrigger>
                         <SelectContent className="max-h-72">
                           {gasMakes.map((mk) => <SelectItem key={mk} value={mk}>{mk}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <Select value={gasId} onValueChange={setGasId} disabled={!gasMake}>
-                        <SelectTrigger className="evg-field rounded-xl h-12"><SelectValue placeholder="Model" /></SelectTrigger>
+                        <SelectTrigger className="evg-field rounded-xl min-h-12"><SelectValue placeholder="Model" /></SelectTrigger>
                         <SelectContent className="max-h-72">
                           {gasModels.map((v) => <SelectItem key={v.id} value={v.id}>{modelOf(v.name)} ({currency(v.msrp, 0)})</SelectItem>)}
                         </SelectContent>
@@ -846,13 +846,13 @@ const ElectricityVsGasoline = () => {
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <Select value={evMake} onValueChange={(mk) => pickMake(mk, evId, setEvMake, setEvId)}>
-                        <SelectTrigger className="evg-field rounded-xl h-12"><SelectValue placeholder="Make" /></SelectTrigger>
+                        <SelectTrigger className="evg-field rounded-xl min-h-12"><SelectValue placeholder="Make" /></SelectTrigger>
                         <SelectContent className="max-h-72">
                           {evMakes.map((mk) => <SelectItem key={mk} value={mk}>{mk}</SelectItem>)}
                         </SelectContent>
                       </Select>
                       <Select value={evId} onValueChange={setEvId} disabled={!evMake}>
-                        <SelectTrigger className="evg-field rounded-xl h-12"><SelectValue placeholder="Model" /></SelectTrigger>
+                        <SelectTrigger className="evg-field rounded-xl min-h-12"><SelectValue placeholder="Model" /></SelectTrigger>
                         <SelectContent className="max-h-72">
                           {evModels.map((v) => <SelectItem key={v.id} value={v.id}>{modelOf(v.name)} ({currency(v.msrp, 0)})</SelectItem>)}
                         </SelectContent>

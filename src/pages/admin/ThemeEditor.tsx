@@ -23,10 +23,10 @@ const currentHex = (varName: string, fallback: string) => {
  *  every keystroke, so React remounted the inputs and the hex field lost focus. */
 const Row = ({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) => (
   <div className="flex items-center gap-4">
-    <input type="color" value={value} onChange={(e) => onChange(e.target.value)} className="w-12 h-12 rounded-xl border border-border bg-transparent cursor-pointer" />
+    <input type="color" aria-label={`${label} colour picker`} value={value} onChange={(e) => onChange(e.target.value)} className="w-12 h-12 rounded-xl border border-border bg-transparent cursor-pointer" />
     <div>
       <div className="font-semibold text-foreground">{label}</div>
-      <input value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-32 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm font-mono" />
+      <input aria-label={`${label} hex value`} value={value} onChange={(e) => onChange(e.target.value)} className="mt-1 w-32 rounded-lg border border-border bg-background px-2.5 py-1.5 text-sm font-mono" />
     </div>
   </div>
 );

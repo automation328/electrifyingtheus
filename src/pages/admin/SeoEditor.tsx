@@ -34,8 +34,8 @@ const Field = ({
     <div>
       <label className={labelClass}>{label}</label>
       {textarea
-        ? <textarea rows={3} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`${inputClass} resize-y`} />
-        : <input value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={inputClass} />}
+        ? <textarea aria-label={label} rows={3} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={`${inputClass} resize-y`} />
+        : <input aria-label={label} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} className={inputClass} />}
       <div className="mt-1 flex items-start gap-2 text-[11px]">
         {hint && <span className="text-muted-foreground flex-1">{hint}</span>}
         {max !== undefined && (

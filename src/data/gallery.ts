@@ -48,6 +48,7 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
     provider: "file",
     title: "Why I switched to electric",
     src: "/media/testimonial-1.mp4",
+    captions: "/media/testimonial-1.vtt",
     poster: "/media/testimonial-1-poster.jpg",
   },
   // Webinar replay — the card links to the replay page rather than playing here,
@@ -64,6 +65,7 @@ export const GALLERY_VIDEOS: GalleryVideo[] = [
     provider: "file",
     title: "Real savings, real drivers",
     src: "/media/testimonial-2.mp4",
+    captions: "/media/testimonial-2.vtt",
     poster: "/media/testimonial-2-poster.jpg",
   },
 

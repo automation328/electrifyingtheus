@@ -24,8 +24,8 @@ const LinkList = ({ links, onChange }: { links: FooterLink[]; onChange: (l: Foot
   <div className="space-y-2">
     {links.map((l, i) => (
       <div key={i} className="grid grid-cols-[1fr_1fr_auto] gap-2 items-center">
-        <input value={l.label} onChange={(e) => onChange(links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="Label" className={input} />
-        <input value={l.href} onChange={(e) => onChange(links.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} placeholder="/route, #anchor, https://…" className={`${input} font-mono`} />
+        <input aria-label="Link label" value={l.label} onChange={(e) => onChange(links.map((x, j) => (j === i ? { ...x, label: e.target.value } : x)))} placeholder="Label" className={input} />
+        <input aria-label="Link URL" value={l.href} onChange={(e) => onChange(links.map((x, j) => (j === i ? { ...x, href: e.target.value } : x)))} placeholder="/route, #anchor, https://…" className={`${input} font-mono`} />
         <div className="flex items-center gap-0.5">
           <button onClick={() => onChange(move(links, i, -1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted"><ArrowUp className="w-4 h-4" /></button>
           <button onClick={() => onChange(move(links, i, 1))} className="p-1.5 rounded-md text-muted-foreground hover:bg-muted"><ArrowDown className="w-4 h-4" /></button>
@@ -92,8 +92,8 @@ const FooterEditor = () => {
         <div className="space-y-5">
           <section className={card + " space-y-4"}>
             <h3 className="font-bold font-display text-foreground">Brand</h3>
-            <div><label className={label}>Tagline</label><textarea rows={2} className={`${input} resize-y`} value={c.tagline} onChange={(e) => up({ tagline: e.target.value })} /></div>
-            <div><label className={label}>Contact email</label><input className={input} value={c.email} onChange={(e) => up({ email: e.target.value })} /></div>
+            <div><label className={label}>Tagline</label><textarea aria-label="Tagline" rows={2} className={`${input} resize-y`} value={c.tagline} onChange={(e) => up({ tagline: e.target.value })} /></div>
+            <div><label className={label}>Contact email</label><input aria-label="Contact email" className={input} value={c.email} onChange={(e) => up({ email: e.target.value })} /></div>
           </section>
 
           <section className={card}>
@@ -102,7 +102,7 @@ const FooterEditor = () => {
               {c.columns.map((col, ci) => (
                 <div key={ci} className="rounded-xl border border-border p-4">
                   <div className="flex items-center gap-2 mb-3">
-                    <input value={col.title} onChange={(e) => up({ columns: c.columns.map((x, j) => (j === ci ? { ...x, title: e.target.value } : x)) })} placeholder="Column heading" className={`${input} font-semibold max-w-xs`} />
+                    <input aria-label="Column heading" value={col.title} onChange={(e) => up({ columns: c.columns.map((x, j) => (j === ci ? { ...x, title: e.target.value } : x)) })} placeholder="Column heading" className={`${input} font-semibold max-w-xs`} />
                     <button onClick={() => up({ columns: c.columns.filter((_, j) => j !== ci) })} className="ml-auto p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-muted" title="Remove column"><Trash2 className="w-4 h-4" /></button>
                   </div>
                   <LinkList links={col.links} onChange={(links) => up({ columns: c.columns.map((x, j) => (j === ci ? { ...x, links } : x)) })} />
@@ -114,8 +114,8 @@ const FooterEditor = () => {
 
           <section className={card + " space-y-4"}>
             <h3 className="font-bold font-display text-foreground">Newsletter heading</h3>
-            <div><label className={label}>Title</label><input className={input} value={c.newsletterTitle} onChange={(e) => up({ newsletterTitle: e.target.value })} /></div>
-            <div><label className={label}>Subtext</label><textarea rows={2} className={`${input} resize-y`} value={c.newsletterText} onChange={(e) => up({ newsletterText: e.target.value })} /></div>
+            <div><label className={label}>Title</label><input aria-label="Title" className={input} value={c.newsletterTitle} onChange={(e) => up({ newsletterTitle: e.target.value })} /></div>
+            <div><label className={label}>Subtext</label><textarea aria-label="Subtext" rows={2} className={`${input} resize-y`} value={c.newsletterText} onChange={(e) => up({ newsletterText: e.target.value })} /></div>
           </section>
 
           <section className={card}>

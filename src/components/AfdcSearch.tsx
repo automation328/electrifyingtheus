@@ -201,7 +201,7 @@ const AfdcSearch = () => {
           </div>
 
           <Select value={jurisdiction} onValueChange={setJurisdiction}>
-            <SelectTrigger className="h-11" aria-label="Jurisdiction"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="min-h-11" aria-label="Jurisdiction"><SelectValue /></SelectTrigger>
             <SelectContent className="max-h-72">
               {JURISDICTIONS.map((j) => (
                 <SelectItem key={j.value} value={j.value}>{j.label}</SelectItem>
@@ -210,7 +210,7 @@ const AfdcSearch = () => {
           </Select>
 
           <Select value={technology} onValueChange={setTechnology}>
-            <SelectTrigger className="h-11" aria-label="Technology"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="min-h-11" aria-label="Technology"><SelectValue /></SelectTrigger>
             <SelectContent>
               {TECHNOLOGIES.map((t) => (
                 <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>
@@ -219,7 +219,7 @@ const AfdcSearch = () => {
           </Select>
 
           <Select value={type} onValueChange={setType}>
-            <SelectTrigger className="h-11" aria-label="Type"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="min-h-11" aria-label="Type"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All types</SelectItem>
               {types.map((t) => (

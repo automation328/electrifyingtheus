@@ -176,7 +176,7 @@ const KnowledgeBaseManager = () => {
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Source slug <span className="text-destructive">*</span></label>
-                  <input
+                  <input aria-label="Source slug"
                     className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/40 disabled:opacity-60"
                     value={draft.source}
                     disabled={!isNew}
@@ -187,7 +187,7 @@ const KnowledgeBaseManager = () => {
                 </div>
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wide text-muted-foreground mb-1.5">Title</label>
-                  <input
+                  <input aria-label="Title"
                     className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground outline-none focus:ring-2 focus:ring-primary/40"
                     value={draft.title}
                     onChange={(e) => setDraft((d) => ({ ...d, title: e.target.value }))}

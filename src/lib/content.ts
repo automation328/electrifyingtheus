@@ -353,13 +353,15 @@ export function mergeGallery(
  * So carry the curated `href` onto the row that is the same video. Everything
  * else still comes from the row, and a row matching nothing curated is untouched.
  */
-const curatedHref = new Map(
-  GALLERY_VIDEOS.filter((v) => v.href).map((v) => [videoKey(v), v.href as string]),
-);
+const curatedByKey = new Map(GALLERY_VIDEOS.map((v) => [videoKey(v), v]));
 
+// Same for `captions` (WCAG 1.2.2): site_gallery has no column for them, so a
+// row that is a curated video keeps the curated .vtt track.
 function withCuratedHref(v: GalleryVideo): GalleryVideo {
-  const href = v.href ?? curatedHref.get(videoKey(v));
-  return href ? { ...v, href } : v;
+  const c = curatedByKey.get(videoKey(v));
+  const href = v.href ?? c?.href;
+  const captions = v.captions ?? c?.captions;
+  return href || captions ? { ...v, ...(href ? { href } : {}), ...(captions ? { captions } : {}) } : v;
 }
 
 // ── Jobs (site_jobs) ─────────────────────────────────────────────────────────

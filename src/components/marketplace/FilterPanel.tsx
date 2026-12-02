@@ -121,7 +121,7 @@ export function FilterPanel({
             value={radius == null ? "auto" : String(radius)}
             onValueChange={(value) => onRadiusChange(value === "auto" ? null : Number(value))}
           >
-            <SelectTrigger id="filter-radius" className="mt-1 h-10">
+            <SelectTrigger id="filter-radius" className="mt-1 min-h-10">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -225,7 +225,7 @@ export function FilterPanel({
                   onValueChange={(value) =>
                     set({ powertrain: value as FilterState["powertrain"] })}
                 >
-                  <SelectTrigger id="filter-powertrain" className="mt-1 h-10">
+                  <SelectTrigger id="filter-powertrain" className="mt-1 min-h-10">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
