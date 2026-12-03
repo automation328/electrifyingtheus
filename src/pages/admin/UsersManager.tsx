@@ -159,6 +159,8 @@ const UsersManager = () => {
       {/* List */}
       {isLoading ? (
         <div className="py-16 text-center text-muted-foreground"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>
+      ) : rows.length === 0 ? (
+        <p className="text-sm text-muted-foreground mb-8">No users yet.</p>
       ) : (
         <ul className="space-y-2 mb-8">
           {rows.map((row) => {
@@ -180,7 +182,6 @@ const UsersManager = () => {
               </li>
             );
           })}
-          {rows.length === 0 && <p className="text-sm text-muted-foreground">No users yet.</p>}
         </ul>
       )}
 
