@@ -46,6 +46,7 @@ const TYPE_LABEL: Record<string, string> = {
   "job-share": "Job share",
   "charger-share": "Charger share",
   "range-map-share": "Range map share",
+  "listing-correction": "Listing correction (outreach)",
 };
 const typeLabel = (t: string) => TYPE_LABEL[t] ?? t;
 
@@ -125,16 +126,16 @@ const SubmissionsManager = () => {
 
       {types.length > 0 && (
         <div className="flex flex-wrap gap-1.5 mb-4">
-          <button type="button" onClick={() => pick("")}
+          <button type="button" onClick={() => pick("")} aria-pressed={formType === ""}
             className={`text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
               formType === "" ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}>
-            All <span className="tabular-nums opacity-70">{Object.values(counts).reduce((a, b) => a + b, 0)}</span>
+            All <span className="tabular-nums">{Object.values(counts).reduce((a, b) => a + b, 0)}</span>
           </button>
           {types.map(([t, n]) => (
-            <button key={t} type="button" onClick={() => pick(t)}
+            <button key={t} type="button" onClick={() => pick(t)} aria-pressed={formType === t}
               className={`text-xs font-semibold rounded-full px-3 py-1.5 border transition-colors ${
                 formType === t ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border text-muted-foreground hover:text-foreground"}`}>
-              {typeLabel(t)} <span className="tabular-nums opacity-70">{n}</span>
+              {typeLabel(t)} <span className="tabular-nums">{n}</span>
             </button>
           ))}
         </div>
@@ -250,7 +251,7 @@ const DetailDrawer = ({ id, onClose }: { id: string; onClose: () => void }) => {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div tabIndex={0} role="region" aria-label="Submission details" className="flex-1 overflow-y-auto p-5">
           {isLoading ? (
             <div className="py-16 text-center text-muted-foreground"><Loader2 className="w-6 h-6 animate-spin mx-auto" /></div>
           ) : error || !row ? (

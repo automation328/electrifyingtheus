@@ -213,6 +213,7 @@ const EventDetail = () => {
       <Shell>
         <div className="container px-4 max-w-3xl text-center py-16">
           <NoIndex />
+          <SeoHead title="Event not found | Electrifying the US" />
           <h1 className="text-3xl font-bold font-display text-foreground mb-3">Event not found</h1>
           <p className="text-muted-foreground mb-6">That event doesn't exist or may have ended.</p>
           <Link to="/events" className="inline-flex items-center gap-2 text-primary font-semibold">

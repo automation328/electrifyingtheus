@@ -92,7 +92,8 @@ const PagesPanel = ({ pages, totalViews }: { pages: AnalyticsPageRow[]; totalVie
       {pages.length === 0 ? (
         <p className="text-sm text-muted-foreground py-4">No pageviews yet.</p>
       ) : (
-        <ul className="mt-3 space-y-3 max-h-[460px] overflow-y-auto pr-1">
+        // Focusable so keyboard users can scroll it (WCAG 2.1.1).
+        <ul tabIndex={0} aria-label="Page views" className="mt-3 space-y-3 max-h-[460px] overflow-y-auto pr-1">
           {pages.map((p) => {
             const pct = totalViews > 0 ? Math.round((p.count / totalViews) * 100) : 0;
             return (
@@ -194,7 +195,7 @@ const JourneyModal = ({ journey, loading, onClose }: { journey: AnalyticsJourney
         </div>
 
         {/* Body */}
-        <div className="overflow-y-auto p-5">
+        <div tabIndex={0} role="region" aria-label="Visitor journey" className="overflow-y-auto p-5">
           {loading && <div className="py-12 text-center text-muted-foreground text-sm">Loading journey…</div>}
           {!loading && journey && journey.sessions.length === 0 && (
             <div className="py-12 text-center text-muted-foreground text-sm">No activity recorded in the last 90 days.</div>

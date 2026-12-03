@@ -136,6 +136,15 @@ describe("a visitor's event page", () => {
 // of a line and the reader gets a real list. The rule that matters most is the
 // one about text that types NO bullets — that is every event on the site today,
 // and it has to come out byte for byte as it did before.
+// WCAG 2.4.2: a past or unknown event used to keep the site's generic title.
+describe("an event that doesn't exist", () => {
+  it("names the page in the browser title", async () => {
+    renderEvent("no-such-event-2020");
+    await screen.findByText("Event not found");
+    expect(document.title).toMatch(/^Event not found/);
+  });
+});
+
 describe("typed bullet lines become a real list", () => {
   it("leaves ordinary prose as one pre-line paragraph", () => {
     expect(descriptionBlocks("First line.\nSecond line.")).toEqual([
