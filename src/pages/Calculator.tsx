@@ -195,7 +195,7 @@ const Calculator = () => {
                       <Fuel className="w-5 h-5 text-muted-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">Gas Vehicle</h3>
+                      <h2 className="font-semibold text-foreground">Gas Vehicle</h2>
                       <p className="text-sm text-muted-foreground">Choose comparison vehicle</p>
                     </div>
                   </div>
@@ -229,7 +229,7 @@ const Calculator = () => {
                       <Zap className="w-5 h-5 text-primary-foreground" />
                     </div>
                     <div>
-                      <h3 className="font-semibold text-foreground">Electric Vehicle</h3>
+                      <h2 className="font-semibold text-foreground">Electric Vehicle</h2>
                       <p className="text-sm text-muted-foreground">Choose your EV</p>
                     </div>
                   </div>
@@ -272,10 +272,10 @@ const Calculator = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Driving & Ownership */}
                 <div className="p-6 rounded-2xl border border-border bg-card space-y-6">
-                  <h3 className="font-semibold text-foreground flex items-center gap-2">
+                  <h2 className="font-semibold text-foreground flex items-center gap-2">
                     <Car className="w-5 h-5 text-primary" />
                     Driving & Ownership
-                  </h3>
+                  </h2>
 
                   <div>
                     <Label className="text-sm text-muted-foreground">Annual Mileage: {formatNumber(inputs.annualMileage)} mi</Label>
@@ -326,10 +326,10 @@ const Calculator = () => {
 
                 {/* Costs & Financing */}
                 <div className="p-6 rounded-2xl border border-border bg-card space-y-6">
-                  <h3 className="font-semibold text-foreground flex items-center gap-2">
+                  <h2 className="font-semibold text-foreground flex items-center gap-2">
                     <DollarSign className="w-5 h-5 text-secondary" />
                     Costs & Financing
-                  </h3>
+                  </h2>
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>

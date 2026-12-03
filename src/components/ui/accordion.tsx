@@ -16,9 +16,12 @@ AccordionItem.displayName = "AccordionItem";
 
 const AccordionTrigger = React.forwardRef<
   React.ElementRef<typeof AccordionPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger>
->(({ className, children, ...props }, ref) => (
-  <AccordionPrimitive.Header className="flex">
+  // level: the header's heading level, so it fits the page outline (default h3).
+  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Trigger> & { level?: 2 | 3 | 4 }
+>(({ className, children, level = 3, ...props }, ref) => {
+  const H = `h${level}` as "h3";
+  return (
+  <AccordionPrimitive.Header asChild><H className="flex">
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
@@ -30,8 +33,9 @@ const AccordionTrigger = React.forwardRef<
       {children}
       <ChevronDown className="h-4 w-4 shrink-0 transition-transform duration-200" />
     </AccordionPrimitive.Trigger>
-  </AccordionPrimitive.Header>
-));
+  </H></AccordionPrimitive.Header>
+  );
+});
 AccordionTrigger.displayName = AccordionPrimitive.Trigger.displayName;
 
 const AccordionContent = React.forwardRef<

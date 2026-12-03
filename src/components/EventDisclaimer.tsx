@@ -12,7 +12,7 @@ const triggerCls = "py-4 font-semibold text-foreground hover:no-underline";
 const EventDisclaimer = ({ className = "" }: { className?: string }) => (
   <Accordion type="multiple" defaultValue={["third-party"]} className={`space-y-4 ${className}`}>
     <AccordionItem value="third-party" className={cardCls}>
-      <AccordionTrigger className={triggerCls}>
+      <AccordionTrigger level={2} className={triggerCls}>
         <span className="flex items-center gap-3 text-left">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800">
             <ShieldAlert className="h-[18px] w-[18px]" />
