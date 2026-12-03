@@ -109,7 +109,7 @@ const Footer = () => {
             <div className="grid sm:grid-cols-3 gap-8 mt-2">
               {footer.columns.map((col) => (
                 <div key={col.title}>
-                  <h4 className="font-display font-bold text-white mb-4 text-sm tracking-wide">{col.title}</h4>
+                  <h2 className="font-display font-bold text-white mb-4 text-sm tracking-wide">{col.title}</h2>
                   <div className="flex flex-col gap-2.5">
                     {col.links.map((l) => renderLink(l, navLink))}
                   </div>
@@ -123,9 +123,9 @@ const Footer = () => {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-white text-xs font-semibold mb-3 backdrop-blur">
               <Zap className="w-3.5 h-3.5" /> Newsletter
             </span>
-            <h3 className="font-display font-bold text-2xl md:text-3xl text-white leading-tight mb-2">
+            <h2 className="font-display font-bold text-2xl md:text-3xl text-white leading-tight mb-2">
               {footer.newsletterTitle}
-            </h3>
+            </h2>
             <p className="text-white text-sm mb-6 max-w-md">
               {footer.newsletterText}
             </p>
