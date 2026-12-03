@@ -6,7 +6,9 @@
 // behaviour so that can't creep back in.
 
 import { describe, it, expect } from "vitest";
-import { eventDetailPath, eventAdoptRow, mergeEvents, mergeGallery } from "@/lib/content";
+import { eventDetailPath, eventAdoptRow, mergeEvents, mergeGallery, galleryRowToVideo } from "@/lib/content";
+import { galleryConfig } from "@/pages/admin/collections/configs";
+import { galleryStaticRows } from "@/lib/seed-content";
 import { GALLERY_PHOTOS, GALLERY_VIDEOS, type GalleryVideo } from "@/data/gallery";
 import { EVENTS, type EventItem } from "@/data/events";
 
@@ -234,5 +236,30 @@ describe("merging gallery rows with the curated seed", () => {
     const merged = mergeGallery({ photos: [], videos: [uploaded] });
     expect(merged.videos).toHaveLength(GALLERY_VIDEOS.length + 1);
     expect(merged.videos[0].src).toBe("/media/uploaded.mp4");
+  });
+});
+
+// WCAG 1.2.2: videos uploaded through the CMS need their own captions, so
+// site_gallery has a captions column (0036) and the editor a field for it.
+describe("gallery captions from the CMS", () => {
+  const row = { kind: "video", title: "Interview", album: null, url: "https://x.supabase.co/v.mp4", poster: null, provider: "file" };
+
+  it("carries a row's captions onto the video", () => {
+    expect(galleryRowToVideo({ ...row, captions: "/media/captions/v.vtt" }).captions).toBe("/media/captions/v.vtt");
+  });
+
+  it("leaves captions unset when the row has none", () => {
+    expect(galleryRowToVideo({ ...row, captions: "" }).captions).toBeUndefined();
+    expect(galleryRowToVideo(row).captions).toBeUndefined();
+  });
+
+  it("lets editors set captions in the Gallery editor", () => {
+    expect(galleryConfig.fields.find((f) => f.name === "captions")).toMatchObject({ type: "text" });
+  });
+
+  it("writes the curated captions when the seed is imported", () => {
+    const testimonial = GALLERY_VIDEOS.find((v) => v.captions)!;
+    const seeded = galleryStaticRows().find((r) => r.url === testimonial.src);
+    expect(seeded?.captions).toBe(testimonial.captions);
   });
 });

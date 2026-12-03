@@ -69,6 +69,6 @@ export const incentiveStaticRows = (): SeedRow[] => {
 export const galleryStaticRows = (): SeedRow[] => {
   const rows: SeedRow[] = [];
   GALLERY_PHOTOS.forEach((p, i) => rows.push({ __static: true, kind: "photo", title: p.caption ?? p.alt ?? "", album: "", url: p.src, poster: "", provider: "", sort: i, status: "published" }));
-  GALLERY_VIDEOS.forEach((v, i) => rows.push({ __static: true, kind: "video", title: v.title ?? "", album: "", url: v.id ?? v.src ?? "", poster: v.poster ?? "", provider: v.provider ?? "", sort: i, status: "published" }));
+  GALLERY_VIDEOS.forEach((v, i) => rows.push({ __static: true, kind: "video", title: v.title ?? "", album: "", url: v.id ?? v.src ?? "", poster: v.poster ?? "", provider: v.provider ?? "", captions: v.captions ?? "", sort: i, status: "published" }));
   return rows;
 };

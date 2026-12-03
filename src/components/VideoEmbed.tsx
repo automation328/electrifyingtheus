@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Play } from "lucide-react";
+import { captionsCrossOrigin } from "@/lib/captions";
 
 // Lazy "facade" video embed — shows a poster + play button and only loads the
 // player (iframe or <video> bytes) on click. Keeps the page fast.
@@ -82,6 +83,7 @@ const VideoEmbed = ({ title, provider = "youtube", id, src, captions, poster, hr
             autoPlay
             playsInline
             preload="metadata"
+            crossOrigin={captionsCrossOrigin(captions)}
             className="absolute inset-0 h-full w-full bg-black object-contain"
           >
             {captions && <track kind="captions" src={captions} srcLang="en" label="English" default />}

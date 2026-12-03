@@ -119,7 +119,7 @@ export const galleryConfig: CollectionConfig = {
   // "photo" (0003) — and so do the built-in rows, the dedupe key below and the
   // Kind field in the editor. Map it on the way in or the imported row lands in
   // a category nothing else uses.
-  mediaImport: (m) => ({ kind: m.kind === "video" ? "video" : "photo", url: m.url, title: m.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), album: "", poster: "", provider: m.kind === "video" ? "file" : "", sort: 0, status: "published" }),
+  mediaImport: (m) => ({ kind: m.kind === "video" ? "video" : "photo", url: m.url, title: m.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " "), album: "", poster: "", provider: m.kind === "video" ? "file" : "", captions: "", sort: 0, status: "published" }),
   viewUrl: () => "/gallery",
   statusField,
   statusOptions: STATUS,
@@ -143,6 +143,7 @@ export const galleryConfig: CollectionConfig = {
     { name: "album", label: "Album", type: "text", help: "Optional grouping." },
     { name: "url", label: "URL / video ID", type: "text", required: true, help: "Photo: image URL. Video: YouTube/Vimeo ID or a video file URL." },
     { name: "poster", label: "Video poster", type: "image", help: "Thumbnail for Vimeo/file videos." },
+    { name: "captions", label: "Captions (.vtt URL)", type: "text", help: "File videos with speech need captions (WCAG 1.2.2). WebVTT file URL." },
     { name: "sort", label: "Sort order", type: "number", help: "Lower shows first." },
   ],
 };

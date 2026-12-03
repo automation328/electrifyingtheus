@@ -10,6 +10,7 @@ import { Play, Image as ImageIcon, ArrowRight } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { useGallery } from "@/hooks/use-content";
 import LogoWatermark from "@/components/LogoWatermark";
+import { captionsCrossOrigin } from "@/lib/captions";
 import { toast } from "sonner";
 // Fixed feature images + a poster for the video fallback.
 import etu09 from "@/assets/gallery/etu-09.jpg";
@@ -196,7 +197,7 @@ const VideoTestimonialsSection = () => {
                   allowFullScreen
                 />
               ) : active?.src ? (
-                <video className="w-full h-full object-contain bg-black" src={active.src} controls autoPlay playsInline>
+                <video className="w-full h-full object-contain bg-black" src={active.src} controls autoPlay playsInline crossOrigin={captionsCrossOrigin(active.captions)}>
                   {active.captions && <track kind="captions" src={active.captions} srcLang="en" label="English" default />}
                 </video>
               ) : null}

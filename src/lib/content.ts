@@ -280,6 +280,21 @@ export function mergePosts(dynamic: BlogPost[]): BlogPost[] {
 interface GalleryRow {
   kind: string; title: string | null; album: string | null;
   url: string; poster: string | null; provider: string | null;
+  /** WebVTT captions URL (0036). */
+  captions?: string | null;
+}
+
+export function galleryRowToVideo(r: GalleryRow): GalleryVideo {
+  const provider = (r.provider || "file") as VideoProvider;
+  const isEmbed = provider === "youtube" || provider === "vimeo" || provider === "drive";
+  return {
+    provider,
+    title: r.title || r.album || "Video",
+    id: isEmbed ? r.url : undefined,
+    src: isEmbed ? undefined : r.url,
+    poster: r.poster || undefined,
+    ...(r.captions ? { captions: r.captions } : {}),
+  };
 }
 
 export async function fetchGallery(): Promise<{ photos: GalleryPhoto[]; videos: GalleryVideo[] }> {
@@ -295,17 +310,7 @@ export async function fetchGallery(): Promise<{ photos: GalleryPhoto[]; videos: 
     .map((r) => ({ src: r.url, alt: r.title || r.album || "Gallery photo", caption: r.title || r.album || undefined }));
   const videos: GalleryVideo[] = rows
     .filter((r) => r.kind === "video")
-    .map((r) => {
-      const provider = (r.provider || "file") as VideoProvider;
-      const isEmbed = provider === "youtube" || provider === "vimeo" || provider === "drive";
-      return {
-        provider,
-        title: r.title || r.album || "Video",
-        id: isEmbed ? r.url : undefined,
-        src: isEmbed ? undefined : r.url,
-        poster: r.poster || undefined,
-      };
-    });
+    .map(galleryRowToVideo);
   return { photos, videos };
 }
 
@@ -355,8 +360,8 @@ export function mergeGallery(
  */
 const curatedByKey = new Map(GALLERY_VIDEOS.map((v) => [videoKey(v), v]));
 
-// Same for `captions` (WCAG 1.2.2): site_gallery has no column for them, so a
-// row that is a curated video keeps the curated .vtt track.
+// Same for `captions` (WCAG 1.2.2): a row with no captions of its own (rows
+// imported before 0036 added the column) keeps the curated .vtt track.
 function withCuratedHref(v: GalleryVideo): GalleryVideo {
   const c = curatedByKey.get(videoKey(v));
   const href = v.href ?? c?.href;
