@@ -212,6 +212,10 @@ html[data-theme="glass"] body {
 
 /* Let the body mesh show through full-page wrappers */
 html[data-theme="glass"] .bg-background { background-color: transparent !important; }
+/* …but keep hover fills on those elements. Outline buttons turn their text white on hover
+   (hover:text-accent-foreground); without the green fill that was white on a pale page (WCAG 1.4.3). */
+html[data-theme="glass"] .bg-background.hover\:bg-accent:hover { background-color: hsl(var(--accent)) !important; }
+html[data-theme="glass"] .bg-background.hover\:bg-muted:hover { background-color: hsl(var(--muted)) !important; }
 
 /* Opaque surface for overlays — modals, drawers, popovers, the edit bar. Uses a
    dedicated class so the glass theme's transparent .bg-background override above

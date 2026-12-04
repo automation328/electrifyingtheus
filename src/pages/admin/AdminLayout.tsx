@@ -5,7 +5,7 @@ import { Suspense, useState } from "react";
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard, Newspaper, CalendarDays, Images, Briefcase,
-  FileText, Car, BadgePercent, Bot, LogOut, ExternalLink, Zap, FolderOpen, Menu, PanelBottom, Palette, Users, KeyRound, Activity, BarChart3, Search, Inbox,
+  FileText, Car, BadgePercent, Bot, LogOut, ExternalLink, Zap, FolderOpen, Menu, PanelBottom, Palette, Users, KeyRound, Activity, BarChart3, Search, Inbox, Send,
 } from "lucide-react";
 import { signOut, useEditorAuth } from "@/lib/auth";
 import type { EditorRole } from "@/lib/admin-api";
@@ -41,6 +41,7 @@ const NAV_GROUPS: { label?: string; items: NavItem[] }[] = [
   ] },
   { label: "Inbox", items: [
     { to: "/admin/content/submissions", label: "Submissions", icon: Inbox, roles: ["admin", "editor"] },
+    { to: "/admin/content/outreach", label: "Outreach", icon: Send, roles: ["admin", "editor"] },
   ] },
   { label: "Team", items: [
     { to: "/admin/content/users", label: "Users", icon: Users, roles: ["admin"] },

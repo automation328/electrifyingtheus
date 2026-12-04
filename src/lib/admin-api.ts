@@ -5,6 +5,7 @@
 import { getAccessToken } from "@/lib/auth";
 import { maxBinaryBytes, describeTooLarge } from "@/lib/upload-limits";
 import { compressImageForUpload } from "@/lib/image-compress";
+import type { ContactInput, ContactRow, ListingFacts, OutreachSettings, OutreachTemplate, RenderedEmail } from "../../api/_outreach-types";
 
 export type AdminTable =
   | "site_blog_posts"
@@ -337,3 +338,47 @@ export async function kbUpload(file: File, status: "draft" | "published" = "publ
 export async function notifyEventPublished(id: string): Promise<{ sent: boolean; detail: string }> {
   return call<{ sent: boolean; detail: string }>({ op: "event-published", id });
 }
+
+// ── outreach (editor/admin) — see api/_outreach-admin.ts ───────────────────
+export type { ContactRow as OutreachRow };
+export type OutreachExclusion = { id: string; reason: "suppressed" | "cap" | "not_approved" | "too_soon" | "done" | "no_facts" };
+export type OutreachStep = 1 | 2 | 3;
+
+export type OutreachListedTemplate = OutreachTemplate & { builtIn: boolean; edited: boolean };
+/** Which template a batch uses, plus this batch's one-off subject/body edit. */
+export type OutreachTemplateChoice = { templateId: string; override?: { subject: string; body: string } };
+export type OutreachListFilter = {
+  status?: string; q?: string; state?: string; org_kind?: string;
+  sent?: "never" | "7d" | "30d" | "older"; clicked?: "yes" | "no";
+  sort?: "contact" | "state" | "status" | "last_sent" | "clicked"; dir?: "asc" | "desc";
+};
+export const outreachList = (f: OutreachListFilter = {}) =>
+  call<{ rows: ContactRow[]; counts: Record<string, number>; sentToday: number; settings: OutreachSettings; templates?: OutreachListedTemplate[]; truncated?: boolean }>({ op: "outreach", action: "list", ...f });
+export const outreachAdd = (row: Omit<ContactInput, "source">) =>
+  call<{ row: ContactRow }>({ op: "outreach", action: "add", row });
+/** "" for phone or source_url clears it. */
+export type OutreachContactPatch = Partial<{
+  status: string; name: string; role: string; org: string; org_kind: string; email: string;
+  phone: string | null; source_url: string | null; state: string | null; utility_key: string | null; notes: string;
+}>;
+export const outreachUpdate = (id: string, patch: OutreachContactPatch) =>
+  call<{ row: ContactRow }>({ op: "outreach", action: "update", id, patch });
+/** Marks contacts as replied when their address appears in the pasted text (so they get no follow-up). */
+export const outreachMarkReplied = (text: string) =>
+  call<{ marked: number; skipped: number; notFound: string[] }>({ op: "outreach", action: "mark-replied", text });
+export const outreachSuppress = (email: string) => call<{ ok: true }>({ op: "outreach", action: "suppress", email });
+export const outreachImport = (src: { source: "clean-cities"; state?: string } | { source: "page"; url: string; org: string; state: string }) =>
+  call<{ imported: number; skipped: number; nextOffset: number | null }>({ op: "outreach", action: "import", ...src });
+export const outreachPreview = (ids: string[], step: OutreachStep, facts: Record<string, ListingFacts>, tpl?: OutreachTemplateChoice) =>
+  call<{ send: string[]; excluded: OutreachExclusion[]; sample: RenderedEmail | null; remainingToday: number; warning?: string }>(
+    { op: "outreach", action: "preview", ids, step, facts, ...tpl });
+export const outreachSend = (ids: string[], step: OutreachStep, facts: Record<string, ListingFacts>, tpl?: OutreachTemplateChoice) =>
+  call<{ sent: number; failed: { id: string; error: string }[]; excluded: OutreachExclusion[] }>({ op: "outreach", action: "send", ids, step, facts, ...tpl });
+export type OutreachSearchSource = "clean-cities" | "utilities" | "chargers" | "dealers";
+export type OutreachSearchResult = import("../../api/_outreach-search").SearchResult & { status: "contact" | "suppressed" | null };
+export const outreachSearch = (q: { state: string; city: string; sources: OutreachSearchSource[]; radius?: number }) =>
+  call<{ results: OutreachSearchResult[]; errors: { source: OutreachSearchSource; error: string }[] }>({ op: "outreach", action: "search", ...q });
+export const outreachFindInbox = (url: string) => call<{ emails: string[]; checked: string[]; foundOn: string | null }>({ op: "outreach", action: "find-inbox", url });
+export const outreachImportRows = (rows: Array<Omit<ContactInput, "source"> & { source: string }>) =>
+  call<{ imported: number; skipped: number; invalid: number }>({ op: "outreach", action: "import-rows", rows });
+export const outreachCheck = () => call<{ checked: number; bounced: number; complained: number; unknown: number }>({ op: "outreach", action: "check" });

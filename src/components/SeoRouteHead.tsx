@@ -20,7 +20,7 @@ const SITE_ORIGIN = "https://electrifyingtheus.com";
 
 /** Paths that must never be indexed. Mirror of the noindex behaviour in
  *  middleware.ts:191 — keep the two in sync. */
-const NOINDEX_PREFIXES = ["/admin", "/thank-you"];
+const NOINDEX_PREFIXES = ["/admin", "/thank-you", "/unsubscribe"];
 
 const setLink = (rel: string, href: string) => {
   let el = document.head.querySelector(`link[rel="${rel}"]`) as HTMLLinkElement | null;

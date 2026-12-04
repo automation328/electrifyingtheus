@@ -67,6 +67,7 @@ const PrivacyPolicy = page(() => import("./pages/PrivacyPolicy.tsx"));
 const TermsConditions = page(() => import("./pages/TermsConditions.tsx"));
 const ContactUs = page(() => import("./pages/ContactUs.tsx"));
 const ThankYou = page(() => import("./pages/ThankYou.tsx"));
+const Unsubscribe = page(() => import("./pages/Unsubscribe.tsx"));
 const EventSubmitted = page(() => import("./pages/EventSubmitted.tsx"));
 const NotFound = page(() => import("./pages/NotFound.tsx"));
 const CustomPage = page(() => import("./pages/CustomPage.tsx"));
@@ -83,6 +84,7 @@ const KnowledgeBaseManager = page(() => import("./pages/admin/KnowledgeBaseManag
 const UsersManager = page(() => import("./pages/admin/UsersManager.tsx"));
 const ActivityManager = page(() => import("./pages/admin/ActivityManager.tsx"));
 const SubmissionsManager = page(() => import("./pages/admin/SubmissionsManager.tsx"));
+const OutreachManager = page(() => import("./pages/admin/OutreachManager.tsx"));
 const StatisticsManager = page(() => import("./pages/admin/StatisticsManager.tsx"));
 const CollectionManager = page(() => import("./components/admin/CollectionManager.tsx"));
 
@@ -159,6 +161,7 @@ const App = () => (
           <Route path="/sustainable-maritime" element={<SustainableMaritime />} />
           <Route path="/contact-us" element={<ContactUs />} />
           <Route path="/thank-you" element={<ThankYou />} />
+          <Route path="/unsubscribe" element={<Unsubscribe />} />
           {/* Its own URL, so the copy can be about an event under review and the
               submission is trackable as a conversion. */}
           <Route path="/list-your-event/thank-you" element={<EventSubmitted />} />
@@ -193,6 +196,7 @@ const App = () => (
             <Route path="knowledge-base" element={<KnowledgeBaseManager />} />
             <Route path="users" element={<UsersManager />} />
             <Route path="submissions" element={<SubmissionsManager />} />
+            <Route path="outreach" element={<OutreachManager />} />
             <Route path="activity" element={<ActivityManager />} />
           </Route>
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

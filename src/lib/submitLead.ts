@@ -8,6 +8,7 @@
 import { getRecaptchaToken } from "@/lib/recaptcha";
 
 export type LeadFormType =
+  | "listing-correction"
   | "homepage-contact"
   | "contact-us"
   | "newsletter"

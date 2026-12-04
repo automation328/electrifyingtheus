@@ -40,6 +40,8 @@ const EXTRA_KEYS = new Set([
   // already forwards them to the GHL note — so dropping them here would lose
   // information the CRM keeps.
   "title", "department", "industry",
+  // outreach listing correction (formType "listing-correction")
+  "kind", "state", "program", "details", "outreachContact",
   // share flows
   "senderName", "senderEmail", "senderPhone", "shareUrl", "shareChannel",
   // calculator

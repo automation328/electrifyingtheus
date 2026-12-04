@@ -26,6 +26,8 @@ import { slackText } from "./_slack-text.js";
 import { createDraftEvent, buildSlackReview, type EventSubmission } from "./_event-submission.js";
 import { buildCustomFields, customFieldIds } from "./_ghl-fields.js";
 import { createClient } from "@supabase/supabase-js";
+import { adminSupabase } from "./_admin-auth.js";
+import { isUnsubToken, markCorrected, unsubscribeByToken } from "./_outreach-public.js";
 
 /** The only extra keys allowed into a GoHighLevel note beyond the fields this
  *  handler names explicitly. Anything else a client sends is dropped rather
@@ -77,9 +79,12 @@ export const FORM_TAGS: Record<string, string[]> = {
   "eligibility-plan":     ["website-lead", "eligibility-lead", "source:rebate-eligibility-plan"],
   "eligibility-coverage": ["website-lead", "eligibility-waitlist", "source:rebate-eligibility-coverage"],
   "video-access":         ["website-lead", "video-lead", "source:video-gate"],
+  // Outreach: a utility/EV contact correcting or adding to their listing.
+  "listing-correction":   ["website-lead", "listing-correction", "source:outreach"],
 };
 
 const SOURCE_LABEL: Record<string, string> = {
+  "listing-correction": "Outreach – listing correction",
   "homepage-contact": "Homepage Contact form",
   "contact-us": "Contact Us page",
   "newsletter": "Newsletter signup",
@@ -224,7 +229,35 @@ async function handleEventSubmission(opts: {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default async function handler(req: any, res: any) {
+  // A mail app or browser that opens the List-Unsubscribe link (GET) gets the unsubscribe
+  // page. GET never unsubscribes by itself: link scanners fetch every URL in an email.
+  if (req.method === "GET" && isUnsubToken(req.query?.unsub)) {
+    res.status(302); res.setHeader("Location", `/unsubscribe?t=${encodeURIComponent(req.query.unsub)}`); res.end(); return;
+  }
   if (req.method !== "POST") { res.status(405).json({ error: "Method not allowed" }); return; }
+
+  // Outreach unsubscribe — FIRST, before the GHL config check, the rate limit and
+  // reCAPTCHA. An unsubscribe must never fail on any of those (CAN-SPAM); the
+  // random token is the only authorization. Same answer whether it matched.
+  const early = typeof req.body === "string" ? safeJson(req.body) : (req.body ?? {});
+  // Two callers: the /unsubscribe page (JSON body with token) and a mail app's
+  // one-click POST to the List-Unsubscribe URL (?unsub=<token>, form-encoded body).
+  const oneClick = req.query?.unsub;
+  if (isUnsubToken(oneClick) || (early as Record<string, unknown>)?.formType === "outreach-unsubscribe") {
+    const token = isUnsubToken(oneClick) ? oneClick : (early as Record<string, unknown>).token;
+    if (!isUnsubToken(token)) { res.status(400).json({ error: "Invalid link." }); return; }
+    const db = adminSupabase();
+    if (!db) { console.error("[outreach] unsubscribe received but SUPABASE_SERVICE_ROLE_KEY is not set"); res.status(500).json({ error: "Try again shortly." }); return; }
+    try {
+      await unsubscribeByToken(db, token);
+    } catch (e) {
+      console.error("[outreach] unsubscribe failed:", e);
+      res.status(500).json({ error: "Try again shortly." });
+      return;
+    }
+    res.status(200).json({ ok: true });
+    return;
+  }
 
   const apiKey = process.env.GHL_API_KEY;
   const locationId = process.env.GHL_LOCATION_ID;
@@ -344,6 +377,11 @@ export default async function handler(req: any, res: any) {
       crmDelivery: "sent",
       ghlContactId: contactId,
     });
+    // Outreach reply: move the contact we emailed to "corrected" (only if it's their own email).
+    if (formType === "listing-correction") {
+      const db = adminSupabase();
+      if (db) await markCorrected(db, (rest as Record<string, unknown>).outreachContact, email);
+    }
 
     // Best-effort note with details GHL standard fields don't capture.
     const userId = process.env.GHL_USER_ID;

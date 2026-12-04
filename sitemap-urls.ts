@@ -36,7 +36,7 @@ export const SITEMAP_REDIRECTS: string[] = [
 // reached without ever submitting the form it is meant to confirm.
 // "/updates" is password-gated (SLIDES_PASSWORD, enforced in middleware.ts), so
 // listing it would invite Google to index a sign-in screen.
-export const SITEMAP_EXCLUDE: string[] = ["/admin", "/thank-you", "/list-your-event/thank-you", "/updates"];
+export const SITEMAP_EXCLUDE: string[] = ["/admin", "/thank-you", "/list-your-event/thank-you", "/updates", "/unsubscribe"];
 
 /** Static top-level pages (App.tsx route literals, minus redirects/excluded). */
 export const SITEMAP_PAGES: string[] = [

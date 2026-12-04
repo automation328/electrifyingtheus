@@ -28,6 +28,7 @@ import {
   applyIncentiveOverrides, stateFromZip, STATE_NAMES,
 } from "@/data/incentives";
 import { INCENTIVES_DISCLAIMER } from "@/lib/disclaimers";
+import ListingCorrectionDialog from "@/components/ListingCorrectionDialog";
 
 // Split the disclaimer into its two clauses (intro + the all-caps liability
 // clause) so each gets its own hierarchy in the callout. The liability clause's
@@ -82,6 +83,9 @@ const RebatesIncentives = () => {
   const [params, setParams] = useSearchParams();
   const urlZip = (params.get("zip") ?? "").replace(/\D/g, "").slice(0, 5);
   const urlState = (params.get("state") ?? "").toUpperCase();
+  // Outreach emails link here with ?correct=1&c=<contact id> to open the correction form.
+  const [correctOpen, setCorrectOpen] = useState(params.get("correct") === "1");
+  const outreachContact = params.get("c");
 
   const locFromUrl = (): { zip: string; state: string; name: string } | null => {
     if (urlZip.length === 5) {
@@ -491,6 +495,8 @@ const RebatesIncentives = () => {
         </div>
       )}
       {!embed && <Footer />}
+      <ListingCorrectionDialog state={loc?.state ?? urlState} contactId={outreachContact} open={correctOpen} onOpenChange={setCorrectOpen}
+        initialKind={params.get("kind") === "add" ? "add" : "correction"} />
     </div>
     </PageStylesContext.Provider>
   );

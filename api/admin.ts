@@ -22,6 +22,7 @@
 //   { op: "upload-url", filename, contentType, size }       → { uploadUrl, path, url }
 //   { op: "kb", action: "reembed", source, title, body }    → { chunkCount }
 //   { op: "kb", action: "remove",  source }                 → { ok }
+//   { op: "outreach", action: … }                           → see api/_outreach-admin.ts (editor/admin)
 //
 // Env (server-only): SUPABASE_SERVICE_ROLE_KEY, VITE_SUPABASE_URL/ANON, GEMINI_API_KEY.
 
@@ -33,6 +34,9 @@ import { verifyReview, eventPath } from "./_event-submission.js";
 import { runWeeklyImport, buildImportDigest, postDigest, archivePastEvents } from "./_event-import.js";
 import { sendEventApprovalEmail } from "./_approval-email.js";
 import { analyticsSummary, visitorJourney } from "./_analytics-core.js";
+import { handleOutreach, resendDeps, supabaseStore } from "./_outreach-admin.js";
+import { ghlPushFor } from "./_outreach-ghl.js";
+import { fetchSourcePage, fetchSourceJson } from "./_outreach-sources.js";
 // NOTE: mammoth / pdf-parse are imported LAZILY inside handleKbUpload — a top-level
 // import of pdf-parse (pdfjs) crashes the whole serverless function at load, which
 // would break every /api/admin op (including the auth check). Keep them lazy.
@@ -1085,6 +1089,27 @@ export default async function handler(req: any, res: any) {
     if (op === "editors") return void (await handleEditors(b, res, role, editor.email));
     if (op === "activity") return void (await handleActivity(res, role));
     if (op === "submissions") return void (await handleSubmissions(b, res, role));
+    // Outreach emails real people, so only editors/admins (checked inside), and
+    // nothing sends except on an explicit "send" action from the CMS.
+    if (op === "outreach") {
+      const db = adminSupabase();
+      if (!db) { res.status(500).json({ error: "not_configured", detail: "SUPABASE_SERVICE_ROLE_KEY is not set." }); return; }
+      const sleep = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
+      const r = await handleOutreach(b, role, editor.email, {
+        store: supabaseStore(db),
+        from: process.env.RESEND_OUTREACH_FROM ?? "",
+        ...resendDeps(process.env.RESEND_API_KEY),
+        fetchPage: fetchSourcePage,
+        fetchJson: fetchSourceJson,
+        nrelKey: process.env.NREL_API_KEY ?? "",
+        sleep,
+        now: () => new Date(),
+        ghlPush: ghlPushFor(process.env.GHL_API_KEY, process.env.GHL_LOCATION_ID, sleep),
+      });
+      if (r.activity) await logActivity(db, editor.email, role, "outreach", r.activity.target, r.activity.summary);
+      res.status(r.status).json(r.body);
+      return;
+    }
     // Fired by the CMS right after it publishes an event, so approving in
     // /admin/content emails the organiser exactly as the Slack link does. It has
     // to come through the server: the publish toggle writes to Supabase straight

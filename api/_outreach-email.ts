@@ -1,0 +1,341 @@
+// Outreach email: "is your listing right?" (step 1), two short bumps, and any
+// templates editors write in the CMS.
+// Pure — no I/O — so every variant is unit-tested (api/_outreach-email.test.ts).
+//
+// CAN-SPAM: every variant carries the mailing address, a one-click unsubscribe
+// link and the List-Unsubscribe headers, and the subject says what the email is
+// about. Rendering throws without a mailing address rather than send without one.
+
+import type { CustomValue, ListingFacts, OutreachContact, OutreachSettings, OutreachTemplate, RenderedEmail } from "./_outreach-types.js";
+export type { OutreachTemplate, CustomValue };
+
+export const SITE = "https://electrifyingtheus.com";
+
+// Same palette as api/_approval-email.ts, so our emails look like one organisation.
+const BRAND = { blue: "#0b5fd4", ink: "#16202c", muted: "#5b6b7c", line: "#e3e9f0", bg: "#eef2f7" };
+
+const esc = (v: unknown) =>
+  String(v ?? "")
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+
+const utm = (c: OutreachContact) =>
+  `utm_source=outreach&utm_medium=email&utm_campaign=verify-listing&utm_content=${encodeURIComponent(c.id)}`;
+
+export const listingUrl = (c: OutreachContact) =>
+  `${SITE}/rebates-incentives?state=${encodeURIComponent(c.state ?? "")}&${utm(c)}`;
+export const correctionUrl = (c: OutreachContact) => `${listingUrl(c)}&correct=1&c=${encodeURIComponent(c.id)}`;
+export const unsubscribeUrl = (c: OutreachContact) => `${SITE}/unsubscribe?t=${encodeURIComponent(c.unsub_token)}`;
+/** For the List-Unsubscribe header: mail apps POST here server-side (RFC 8058), so it must be the API, not the SPA page. */
+export const oneClickUnsubscribeUrl = (c: OutreachContact) => `${SITE}/api/lead?unsub=${encodeURIComponent(c.unsub_token)}`;
+
+function firstSubject(c: OutreachContact, f: ListingFacts): string {
+  if (f.kind === "utility") return `Is ${c.org}'s EV rebate listed correctly?`;
+  if (c.org_kind === "utility") return `Is ${c.org}'s EV program missing from our ${f.stateName} listings?`;
+  return `${f.stateName} EV incentives: is anything missing?`;
+}
+
+const INTRO = "Electrifying the US is a free guide that helps drivers find EV incentives.";
+/** "We list 3 programs in Ohio" / "1 program" / nothing yet — 36 states have no state programs listed. */
+const weList = (f: ListingFacts) =>
+  f.count ? `We list ${f.count} program${f.count === 1 ? "" : "s"} in ${f.stateName}` : `We don't list any ${f.stateName} programs yet`;
+
+/** The adaptive intro of the "verify" email ({listing_paragraph}), as lines. */
+function firstBody(c: OutreachContact, f: ListingFacts): string[] {
+  if (f.kind === "utility") {
+    return [
+      `Electrifying the US is a free guide that helps drivers find EV incentives. We list these ${c.org} programs:`,
+      ...f.programs.map((p) => `• ${p}`),
+      "Is anything out of date or missing? A quick correction keeps drivers in your area from missing out.",
+    ];
+  }
+  if (c.org_kind === "utility") {
+    return [
+      f.count ? `${INTRO} ${weList(f)}, but nothing from ${c.org} yet.` : `${INTRO} ${weList(f)}, including from ${c.org}.`,
+      "If you run an EV rebate, charger program or EV rate, we'd like to add it so drivers in your territory can find it.",
+    ];
+  }
+  return [
+    f.count ? `${INTRO} ${weList(f)}. Is anything missing?` : `${INTRO} ${weList(f)}.`,
+    "You know the local programs better than anyone. A quick note helps every driver in the state who checks our listings.",
+  ];
+}
+
+const greeting = (c: OutreachContact) =>
+  c.name.trim() ? `Hi ${c.name.trim().split(/\s+/)[0]},` : `Hello ${c.org} team,`;
+
+// ── Templates ────────────────────────────────────────────────────────────────
+// Editors edit these in the CMS (stored in site_settings "outreach".templates).
+// Whatever a template says, the sign-off, mailing address, unsubscribe link and
+// List-Unsubscribe headers are added here and cannot be removed.
+
+export const DEFAULT_TEMPLATES: OutreachTemplate[] = [
+  { id: "verify", name: "Verify your listing", kind: "first", subject: "{listing_subject}",
+    body: "{greeting}\n\n{listing_paragraph}", cta: "correction", ctaLabel: "" },
+  { id: "follow-up", name: "First follow-up", kind: "follow-up", subject: "Following up: {listing_subject}",
+    body: "{greeting}\n\nBumping this in case it got buried. Is our listing for you accurate?", cta: "correction", ctaLabel: "" },
+  { id: "last-note", name: "Last note", kind: "follow-up", subject: "Following up: {listing_subject}",
+    body: "{greeting}\n\nLast note from me on this. If anything about your programs should change on our site, the link below is the quickest way.",
+    cta: "correction", ctaLabel: "" },
+];
+const DEFAULT_FOR_STEP: Record<1 | 2 | 3, string> = { 1: "verify", 2: "follow-up", 3: "last-note" };
+export const defaultTemplateFor = (step: 1 | 2 | 3): OutreachTemplate => DEFAULT_TEMPLATES.find((t) => t.id === DEFAULT_FOR_STEP[step])!;
+
+/** Placeholders an editor may use. The two block ones must sit alone in their paragraph. */
+export const PLACEHOLDERS = ["greeting", "first_name", "org", "state", "program_count", "programs",
+  "listing_line", "listing_paragraph", "listing_subject"] as const;
+const BLOCK = ["programs", "listing_paragraph"];
+// {name} or {custom.key}. No spaces or colons, so CSS like {color:red} in HTML is left alone.
+const TOKEN = /\{([A-Za-z_]+|custom\.[a-z0-9_]+)\}/g;
+export const CUSTOM_KEY = /^[a-z0-9_]{1,40}$/;
+const paragraphs = (body: string) => body.replace(/\r\n/g, "\n").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+/** customKeys: the keys defined in Custom values; {custom.x} for any other x is an error. */
+export function templateErrors(t: OutreachTemplate, customKeys: string[] = []): string[] {
+  const html = t.format === "html";
+  const errs: string[] = [];
+  if (!t.name?.trim()) errs.push("Name is empty");
+  if (!t.subject?.trim()) errs.push("Subject is empty");
+  if (!t.body?.trim()) errs.push("Body is empty");
+  if ((t.subject ?? "").length > 200) errs.push("Subject is over 200 characters");
+  if ((t.preheader ?? "").length > 150) errs.push("Preview text is over 150 characters");
+  const max = html ? 20000 : 5000;
+  if ((t.body ?? "").length > max) errs.push(`Body is over ${max} characters`);
+  if ((t.ctaLabel ?? "").length > 60) errs.push("Button label is over 60 characters");
+  const unknown = new Set<string>();
+  for (const m of `${t.subject ?? ""}\n${t.preheader ?? ""}\n${t.body ?? ""}\n${t.ctaLabel ?? ""}`.matchAll(TOKEN)) {
+    const known = m[1].startsWith("custom.") ? customKeys.includes(m[1].slice(7)) : (PLACEHOLDERS as readonly string[]).includes(m[1]);
+    if (!known) unknown.add(m[1]);
+  }
+  for (const u of unknown) errs.push(`Unknown placeholder {${u}}`);
+  // "{ org }", "{greeting" or "{org2}" would go out literally. HTML bodies may hold CSS braces in <style>, so those blocks are skipped.
+  const body = html ? (t.body ?? "").replace(/<style\b[\s\S]*?(<\/style\s*>|$)/gi, "") : (t.body ?? "");
+  const loose = `${t.subject ?? ""}
+${t.preheader ?? ""}
+${t.ctaLabel ?? ""}
+${body}`.replace(TOKEN, "");
+  if (/[{}]/.test(loose)) errs.push("Stray { or } (a placeholder is misspelled or not closed)");
+  for (const b of BLOCK) {
+    if (`${t.subject ?? ""}\n${t.preheader ?? ""}\n${t.ctaLabel ?? ""}`.includes(`{${b}}`)) errs.push(`{${b}} can only go in the body`);
+    if (!html && paragraphs(t.body ?? "").some((p) => p.includes(`{${b}}`) && p !== `{${b}}`)) errs.push(`{${b}} must be on its own paragraph`);
+  }
+  return errs;
+}
+
+const ID = /^[a-z0-9-]{1,40}$/;
+/** Stored templates from site_settings, keeping only well-formed ones. */
+export function templatesFrom(v: unknown): OutreachTemplate[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((t): t is OutreachTemplate =>
+      !!t && typeof t === "object" && typeof t.id === "string" && ID.test(t.id) && typeof t.name === "string"
+      && (t.kind === "first" || t.kind === "follow-up") && typeof t.subject === "string" && typeof t.body === "string"
+      && (t.cta === "correction" || t.cta === "listing" || t.cta === "none") && typeof (t.ctaLabel ?? "") === "string")
+    .map((t) => ({ id: t.id, name: t.name, kind: t.kind, subject: t.subject,
+      ...(typeof t.preheader === "string" && t.preheader ? { preheader: t.preheader } : {}),
+      format: t.format === "html" ? "html" as const : "text" as const, body: t.body, cta: t.cta, ctaLabel: t.ctaLabel ?? "" }));
+}
+
+/** Stored custom values, keeping well-formed ones (first of a duplicate key wins). */
+export function customValuesFrom(v: unknown): CustomValue[] {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set<string>();
+  return v.filter((x): x is CustomValue => !!x && typeof x === "object" && typeof x.key === "string" && CUSTOM_KEY.test(x.key)
+      && typeof x.value === "string" && x.value.length <= 500 && !seen.has(x.key) && !!seen.add(x.key))
+    .map((x) => ({ key: x.key, value: x.value }));
+}
+
+// shortcut: regex clean-up of editor-written HTML. Editors are trusted CMS users and mail
+// apps strip scripts anyway; swap for a DOM sanitiser if untrusted people ever write templates.
+const UNSAFE = "script|iframe|object|embed|form|input|button|textarea|select|meta|link|base|frame|frameset|applet";
+export const cleanEmailHtml = (h: string) => h
+  // Comments and non-content blocks go, closed or not: an unclosed one would swallow or
+  // hide the footer (address, unsubscribe link) that the site appends after the body.
+  .replace(/<!--[\s\S]*?(-->|$)/g, "")
+  .replace(/<(style|title|noscript|template|xmp|plaintext)\b[\s\S]*?(<\/\1\s*>|$)/gi, "")
+  .replace(new RegExp(`<(${UNSAFE})\\b[\\s\\S]*?<\\/\\1\\s*>`, "gi"), "")
+  .replace(new RegExp(`<\\/?(${UNSAFE})\\b[^>]*>`, "gi"), "")
+  .replace(/\s+on[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+  .replace(/\b(href|src|action)\s*=\s*(["']?)\s*(javascript|vbscript|data):[^"'>]*\2/gi, '$1="#"');
+
+const decode = (x: string) => x.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+  .replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&");
+/** Plain-text part for an HTML template: paragraphs, bullets and "label (url)" links. */
+export const htmlToText = (h: string) => decode(h
+  .replace(/<(style|head)\b[\s\S]*?<\/\1\s*>/gi, "")
+  .replace(/<a\b[^>]*href\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, u: string, l: string) => `${l} (${u})`)
+  .replace(/<br\s*\/?>/gi, "\n")
+  .replace(/<li\b[^>]*>/gi, "\n• ")
+  .replace(/<\/t[dh]>\s*<t[dh]\b[^>]*>/gi, " ") // cells in one row stay on one line, apart
+  .replace(/<\/(p|div|h[1-6]|ul|ol|table|tr|blockquote)>/gi, "\n\n")
+  .replace(/<[^>]+>/g, ""))
+  .split("\n").map((l) => l.replace(/[ \t]+/g, " ").trim()).join("\n")
+  .replace(/\n{3,}/g, "\n\n").trim();
+
+// Phrases spam filters and wary readers associate with marketing mail.
+const SPAMMY = /\b(act now|100% free|risk[- ]free|limited time|buy now|no obligation|winner|cash bonus|guaranteed)\b/i;
+const VAGUE_LINK = /^\s*(click here|here|this link|link|read more)\s*$/i;
+const GMAIL_CLIP_BYTES = 102 * 1024;
+
+/**
+ * Advice for the editor, shown under the template preview. Never blocks saving or sending:
+ * templateErrors is the gate. `e` is the email rendered for the contact being previewed.
+ */
+export function templateWarnings(t: OutreachTemplate, e: RenderedEmail | null, customValues: CustomValue[] = []): string[] {
+  const w: string[] = [];
+  const html = t.format === "html";
+  const body = t.body ?? "";
+  const visible = `${t.subject}\n${t.preheader ?? ""}\n${html ? htmlToText(cleanEmailHtml(body)) : body}`;
+  const subject = e?.subject ?? t.subject;
+  if (subject.length > 70) w.push(`Subject is ${subject.length} characters for this contact. Inboxes cut it off at about 60–70.`);
+  if (/^\s*(re|fwd?)\s*:/i.test(t.subject)) w.push(`Subject starts with "Re:" or "Fwd:". It pretends to be a reply, which is misleading and can break CAN-SPAM.`);
+  // 3+ capitalised words of 3+ letters on one line of one field: "ACT NOW TODAY", not "NEVI EV DC".
+  if (visible.split("\n").some((l) => /\b[A-Z]{3,}([ \t]+[A-Z]{3,}){2,}\b/.test(l))) w.push("Several words in capitals read as shouting and trip spam filters.");
+  if (/!!/.test(visible)) w.push(`"!!" reads as shouting and trips spam filters.`);
+  const spam = visible.match(SPAMMY);
+  if (spam) w.push(`"${spam[0]}" is a phrase spam filters look for.`);
+  if (e) {
+    // Body and links, without the sign-off and footer the site adds.
+    const words = e.text.split(/\n— /)[0].split(/\s+/).filter(Boolean).length;
+    if (words > 200) w.push(`Body is ${words} words. Short emails get more replies: aim for under 150.`);
+  }
+  const links = html ? (cleanEmailHtml(body).match(/<a\b[^>]*\bhref\s*=/gi) ?? []).length : (body.match(/https?:\/\/\S+/gi) ?? []).length;
+  if (links > 2) w.push(`Body has ${links} links, plus the button. More than 2 links looks like marketing to spam filters.`);
+  const anchors = html ? [...body.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => m[1].replace(/<[^>]+>/g, "")) : [];
+  if (/\bclick here\b/i.test(visible) || anchors.some((a) => VAGUE_LINK.test(a)))
+    w.push(`"Click here" says nothing about where a link goes. Name the destination, e.g. "See your listing".`);
+  if (html && /<img\b(?![^>]*\balt\s*=)[^>]*>/i.test(body)) w.push("An image has no alt text. Many mail apps block images, so say what it shows (alt=\"\" if it's decoration).");
+  if (html && /\b(href|src)\s*=\s*["']?\s*(javascript|vbscript|data):/i.test(body)) w.push("A link uses javascript:, vbscript: or data:. It is removed when the email is sent.");
+  if (html && /<style\b/i.test(body)) w.push("<style> blocks are removed before sending, and many mail apps ignore them. Put styles inline (style=\"…\").");
+  if (html && new RegExp(`<(${UNSAFE})\\b`, "i").test(body)) w.push("Scripts, forms, buttons and embeds are removed before sending.");
+  if (e) {
+    const kb = new TextEncoder().encode(e.html).length;
+    if (kb > GMAIL_CLIP_BYTES) w.push(`Email is ${Math.round(kb / 1024)} KB. Gmail cuts off emails over about 102 KB and hides the rest, including the unsubscribe link.`);
+  }
+  const used = new Set([...`${t.subject}\n${t.preheader ?? ""}\n${body}\n${t.ctaLabel}`.matchAll(/\{custom\.([a-z0-9_]+)\}/g)].map((m) => m[1]));
+  for (const v of customValues) if (used.has(v.key) && !v.value.trim()) w.push(`{custom.${v.key}} is blank, so it adds nothing to the email.`);
+  return w;
+}
+
+export type ListedTemplate = OutreachTemplate & { builtIn: boolean; edited: boolean };
+/** Built-ins (with any stored edits) first, then custom templates. */
+export function mergeTemplates(stored: OutreachTemplate[]): ListedTemplate[] {
+  const byId = new Map(stored.map((t) => [t.id, t]));
+  const builtIns = DEFAULT_TEMPLATES.map((d) => {
+    const e = byId.get(d.id);
+    return e ? { ...e, builtIn: true, edited: true } : { ...d, builtIn: true, edited: false };
+  });
+  const custom = stored
+    .filter((t) => !DEFAULT_TEMPLATES.some((d) => d.id === t.id))
+    .map((t) => ({ ...t, builtIn: false, edited: false }));
+  return [...builtIns, ...custom];
+}
+
+export function renderOutreachEmail(
+  c: OutreachContact,
+  step: 1 | 2 | 3,
+  f: ListingFacts,
+  s: OutreachSettings,
+  t: OutreachTemplate = defaultTemplateFor(step),
+): RenderedEmail {
+  const address = s.mailingAddress.trim();
+  if (!address) throw new Error("Outreach emails need a mailing address (CAN-SPAM). Set it in the Outreach settings.");
+  const custom = s.customValues ?? [];
+  const errs = templateErrors(t, custom.map((v) => v.key));
+  if (errs.length) throw new Error(errs.join("; "));
+
+  const values: Record<string, string> = {
+    greeting: greeting(c),
+    first_name: c.name.trim().split(/\s+/)[0] || "there",
+    org: c.org,
+    state: f.stateName,
+    program_count: String(f.count),
+    listing_line: weList(f),
+    listing_subject: firstSubject(c, f),
+    ...Object.fromEntries(custom.map((v) => [`custom.${v.key}`, v.value])),
+  };
+  const fill = (x: string) => x.replace(TOKEN, (_, k: string) => values[k] ?? "");
+  // Each paragraph becomes lines: text joins them with "\n", HTML gives each a <p>.
+  const blocks: string[][] = paragraphs(t.body)
+    .map((p) =>
+      p === "{listing_paragraph}" ? firstBody(c, f)
+      : p === "{programs}" ? f.programs.map((x) => `• ${x}`)
+      : p.split("\n").map((l) => fill(l.trim())))
+    .filter((b) => b.length);
+
+  const subject = fill(t.subject).trim();
+  const preheader = fill(t.preheader ?? "").trim();
+  const autoLabel = t.cta === "listing" ? "See the listing"
+    : f.kind === "utility" || c.org_kind !== "utility" ? "Suggest a correction" : "Add your program";
+  const label = fill(t.ctaLabel).trim() || autoLabel;
+  // "Add your program" opens the site's form in add mode rather than "Something is wrong".
+  const addMode = t.cta === "correction" && f.kind !== "utility" && c.org_kind === "utility";
+  const ctaUrl = t.cta === "listing" ? listingUrl(c) : `${correctionUrl(c)}${addMode ? "&kind=add" : ""}`;
+  const unsub = unsubscribeUrl(c);
+  const footer = `${s.senderName} · ${address}\nDon't want these emails? Unsubscribe: ${unsub}`;
+
+  const links =
+    t.cta === "none" ? []
+    : t.cta === "listing" ? [`${label}: ${ctaUrl}`]
+    // A first email also offers the listing itself; follow-ups stay to one link.
+    : [...(t.kind === "first" ? [`See the listing: ${listingUrl(c)}`] : []), `${label}: ${ctaUrl}`];
+
+  // HTML templates: the editor's markup with every value escaped; block placeholders become HTML.
+  const lineHtml = (lines: string[]) => {
+    const out: string[] = []; let ul: string[] = [];
+    const flush = () => { if (ul.length) out.push(`<ul style="margin:0 0 14px;padding-left:20px">${ul.join("")}</ul>`); ul = []; };
+    for (const l of lines) {
+      if (l.startsWith("• ")) ul.push(`<li>${esc(l.slice(2))}</li>`);
+      else { flush(); out.push(`<p style="margin:0 0 14px">${esc(l)}</p>`); }
+    }
+    flush();
+    return out.join("");
+  };
+  const bodyHtml = t.format === "html"
+    ? cleanEmailHtml(t.body).replace(TOKEN, (_, k: string) =>
+      k === "programs" ? lineHtml(f.programs.map((x) => `• ${x}`))
+      : k === "listing_paragraph" ? lineHtml(firstBody(c, f))
+      : esc(values[k] ?? ""))
+    : "";
+
+  const text = [
+    t.format === "html" ? htmlToText(bodyHtml) : blocks.map((b) => b.join("\n")).join("\n\n"),
+    "",
+    ...(links.length ? [...links, ""] : []),
+    `— ${s.senderName}`,
+    "",
+    footer,
+  ].join("\n");
+
+  const p = (x: string) => `<p style="margin:0 0 14px">${esc(x)}</p>`;
+  const button = t.cta === "none" ? "" : `
+   <p style="margin:8px 0 24px">
+    <a href="${esc(ctaUrl)}" style="display:inline-block;background:${BRAND.blue};color:#fff;text-decoration:none;
+     font-weight:600;padding:12px 22px;border-radius:10px">${esc(label)}</a>${t.cta === "correction" && t.kind === "first" ? `
+    &nbsp; <a href="${esc(listingUrl(c))}" style="color:${BRAND.blue}">See the listing</a>` : ""}</p>`;
+  // Preview text: hidden, then padded with invisible characters so inboxes don't pull body text in after it.
+  const pre = preheader ? `
+ <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${BRAND.bg}">${esc(preheader)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>` : "";
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head><body style="margin:0;padding:24px;background:${BRAND.bg};
+ font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${BRAND.ink}">${pre}
+ <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;
+  background:#fff;border:1px solid ${BRAND.line};border-radius:14px">
+  <tr><td style="padding:32px">
+   ${t.format === "html" ? bodyHtml : blocks.flat().map(p).join("\n   ")}${button}
+   <p style="margin:0 0 24px;color:${BRAND.muted}">— ${esc(s.senderName)}</p>
+   <p style="margin:0;font-size:13px;color:${BRAND.muted}">${esc(s.senderName)} · ${esc(address)}<br>
+    Don't want these emails? <a href="${esc(unsub)}" style="color:${BRAND.muted}">Unsubscribe</a></p>
+  </td></tr>
+ </table>
+</body></html>`;
+
+  return {
+    subject,
+    text,
+    html,
+    headers: {
+      "List-Unsubscribe": `<${oneClickUnsubscribeUrl(c)}>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    },
+  };
+}

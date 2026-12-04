@@ -5,6 +5,12 @@ import type { LeadFormType } from "../src/lib/submitLead";
 vi.mock("./_submissions.js", () => ({ recordSubmission: vi.fn() }));
 vi.mock("./_rate-limit.js", () => ({ checkRateLimit: async () => ({ ok: true }), clientIp: () => "203.0.113.1", tooManyRequests: vi.fn() }));
 vi.mock("./_ghl-fields.js", () => ({ buildCustomFields: () => [], customFieldIds: async () => ({}) }));
+vi.mock("./_outreach-public.js", async (orig) => ({
+  ...(await orig<typeof import("./_outreach-public")>()),
+  unsubscribeByToken: vi.fn(async () => true),
+  markCorrected: vi.fn(async () => true),
+}));
+vi.mock("./_admin-auth.js", () => ({ adminSupabase: () => ({}) }));
 
 // The bug this file exists to stop: the marketplace enquiry form posted
 // formType "marketplace-enquiry", which had a source label in lead.ts but no
@@ -41,6 +47,7 @@ const EVERY_FORM_TYPE: Record<LeadFormType, true> = {
   "eligibility-plan": true,
   "eligibility-coverage": true,
   "video-access": true,
+  "listing-correction": true,
 };
 
 describe("the form types the lead endpoint accepts", () => {
@@ -107,5 +114,65 @@ describe("tagging a contact", () => {
       : new Response(JSON.stringify({ contact: { id: "c1" } }), { status: 200 }));
     const res = await send({ formType: "newsletter", email: "a@example.com" });
     expect(res.statusCode).toBe(200);
+  });
+});
+
+describe("outreach unsubscribe", () => {
+  const send = async (body: Record<string, unknown>) => {
+    const res = { code: 0, body: undefined as unknown, status(c: number) { res.code = c; return res; }, json(b: unknown) { res.body = b; return res; } };
+    await handler({ method: "POST", body, headers: {} }, res);
+    return res;
+  };
+  const token = "ab".repeat(18);
+
+  it("works with GoHighLevel unconfigured and reCAPTCHA failing", async () => {
+    const { unsubscribeByToken } = await import("./_outreach-public");
+    vi.stubEnv("GHL_API_KEY", "");
+    vi.stubEnv("RECAPTCHA_SECRET_KEY", "set-so-it-would-reject");
+    const r = await send({ formType: "outreach-unsubscribe", token });
+    expect(r.code).toBe(200);
+    expect(r.body).toEqual({ ok: true });
+    expect(unsubscribeByToken).toHaveBeenCalledWith(expect.anything(), token);
+    vi.unstubAllEnvs();
+  });
+
+  it("answers the same whether or not the token matched", async () => {
+    const mod = await import("./_outreach-public");
+    vi.mocked(mod.unsubscribeByToken).mockResolvedValueOnce(false);
+    const r = await send({ formType: "outreach-unsubscribe", token });
+    expect(r).toMatchObject({ code: 200, body: { ok: true } });
+  });
+
+  it("sends a browser that opens the List-Unsubscribe link to the unsubscribe page, without unsubscribing", async () => {
+    const mod = await import("./_outreach-public");
+    vi.mocked(mod.unsubscribeByToken).mockClear();
+    const res = { code: 0, headers: {} as Record<string, string>, status(c: number) { res.code = c; return res; },
+      setHeader(k: string, v: string) { res.headers[k] = v; }, json() { return res; }, end() { return res; } };
+    await handler({ method: "GET", query: { unsub: token }, headers: {} }, res);
+    expect(res.code).toBe(302);
+    expect(res.headers.Location).toBe(`/unsubscribe?t=${token}`);
+    expect(mod.unsubscribeByToken).not.toHaveBeenCalled();
+  });
+
+  it("rejects a malformed token", async () => {
+    const r = await send({ formType: "outreach-unsubscribe", token: "nope" });
+    expect(r.code).toBe(400);
+  });
+
+  it("honours a mail app's one-click POST (token in the URL, form-encoded body)", async () => {
+    const { unsubscribeByToken } = await import("./_outreach-public");
+    vi.stubEnv("GHL_API_KEY", "");
+    const res = { code: 0, body: undefined as unknown, status(c: number) { res.code = c; return res; }, json(b: unknown) { res.body = b; return res; } };
+    await handler({ method: "POST", query: { unsub: token }, body: "List-Unsubscribe=One-Click", headers: { "content-type": "application/x-www-form-urlencoded" } }, res);
+    expect(res.code).toBe(200);
+    expect(unsubscribeByToken).toHaveBeenCalledWith(expect.anything(), token);
+    vi.unstubAllEnvs();
+  });
+
+  it("says so when the database fails, so the page can offer a retry", async () => {
+    const mod = await import("./_outreach-public");
+    vi.mocked(mod.unsubscribeByToken).mockRejectedValueOnce(new Error("db down"));
+    const r = await send({ formType: "outreach-unsubscribe", token });
+    expect(r.code).toBe(500);
   });
 });
