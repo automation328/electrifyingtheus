@@ -6,6 +6,8 @@
 // Every sample is checked and rendered in src/lib/outreach-samples.test.ts.
 
 import type { OutreachTemplate } from "../../api/_outreach-types";
+import { NEWSLETTER_BLOCKS } from "../../api/_outreach-email";
+import { blocksToHtml } from "../../api/_email-blocks";
 
 const BLUE = "#0b5fd4";
 const INK = "#16202c";
@@ -15,6 +17,12 @@ const SOFT = "#eef2f7";
 const GREEN = "#1f6b3f";
 
 export const SAMPLE_TEMPLATES: OutreachTemplate[] = [
+  // ── Visual builder ──────────────────────────────────────────────────────────
+  {
+    id: "sample-newsletter", name: "Newsletter: Listing + latest news", kind: "first", format: "html",
+    subject: "{state} EV incentives, plus what's new", preheader: "What we list for {org}, and our latest articles.",
+    body: blocksToHtml(NEWSLETTER_BLOCKS), blocks: NEWSLETTER_BLOCKS, cta: "correction", ctaLabel: "Suggest a correction",
+  },
   // ── HTML designs ────────────────────────────────────────────────────────────
   {
     id: "sample-bold-banner", name: "Design: Bold banner", kind: "first", format: "html",
@@ -101,6 +109,17 @@ export const SAMPLE_TEMPLATES: OutreachTemplate[] = [
     <td style="background:${SOFT};border-radius:10px;padding:14px 16px"><strong style="color:${INK}">Something changed?</strong><br><span style="color:${MUTED}">Use the button below and tell us what to update.</span></td>
   </tr>
 </table>`,
+  },
+  {
+    id: "sample-listing-news", name: "Design: Listing + news", kind: "first", format: "html",
+    subject: "{listing_subject}", cta: "correction", ctaLabel: "",
+    body: `<p style="margin:0 0 16px">{greeting}</p>
+
+{listing_paragraph}
+
+<h2 style="margin:24px 0 10px;font-size:18px;line-height:1.3;color:${INK};border-top:1px solid ${LINE};padding-top:20px">What's new on Electrifying the US</h2>
+
+{news}`,
   },
   {
     id: "sample-info-strip", name: "Design: Info strip", kind: "first", format: "html",

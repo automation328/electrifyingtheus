@@ -8,7 +8,7 @@
 //  - a failed send is logged and does not advance the contact.
 
 import { renderOutreachEmail } from "./_outreach-email.js";
-import type { ListingFacts, OutreachContact, OutreachSettings, OutreachTemplate, RenderedEmail } from "./_outreach-types.js";
+import type { ListingFacts, NewsItem, OutreachContact, OutreachSettings, OutreachTemplate, RenderedEmail } from "./_outreach-types.js";
 
 const DAY_MS = 86_400_000;
 export const FOLLOW_UP_DAYS = 4;
@@ -90,6 +90,8 @@ export async function sendBatch(a: {
   now?: Date;
   /** Defaults to the built-in email for the step. */
   template?: OutreachTemplate;
+  /** Articles for {news}; the same for everyone in the batch. */
+  news?: NewsItem[];
 }): Promise<{ sent: number; failed: { id: string; error: string }[] }> {
   const { deps } = a;
   let sent = 0;
@@ -102,7 +104,7 @@ export async function sendBatch(a: {
     if (attempted > 0) await deps.sleep(SEND_GAP_MS);
     attempted++;
 
-    const email = renderOutreachEmail(c, a.step, a.facts[c.id], a.settings, a.template);
+    const email = renderOutreachEmail(c, a.step, a.facts[c.id], a.settings, a.template, a.news ?? []);
     let r: { id?: string; error?: string };
     try {
       r = await deps.resend({ ...email, to: c.email, from: a.from, replyTo: a.settings.replyTo, idempotencyKey: `outreach-${c.id}-${a.step}` });

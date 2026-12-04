@@ -1,4 +1,5 @@
 // Shared outreach types. Type-only, so src/ can import them too.
+import type { EmailBlock } from "./_email-blocks.js";
 // Spec: docs/superpowers/specs/2026-12-03-outreach-design.md
 
 export type OrgKind = "utility" | "clean_cities" | "state_office" | "dealer" | "other";
@@ -53,6 +54,9 @@ export interface OutreachSettings {
 
 export interface CustomValue { key: string; value: string }
 
+/** A site article for the {news} section. Links are built from the slug on the server, never taken from a request. */
+export interface NewsItem { slug: string; title: string; summary: string }
+
 /** An outreach email an editor can edit or create in the CMS. */
 export interface OutreachTemplate {
   id: string;
@@ -65,6 +69,8 @@ export interface OutreachTemplate {
   /** "text" (default): a blank line starts a new paragraph. "html": the body is HTML written in the code editor. */
   format?: "text" | "html";
   body: string;
+  /** Visual-builder templates: the blocks the body was compiled from (format "html"). Absent for hand-written HTML. */
+  blocks?: EmailBlock[];
   cta: "correction" | "listing" | "none";
   /** Empty = automatic ("Suggest a correction" / "Add your program" / "See the listing"). */
   ctaLabel: string;

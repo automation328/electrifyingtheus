@@ -162,10 +162,11 @@ describe("templates", () => {
   it("merges stored templates over the built-ins and flags them", () => {
     const edited = { ...DEFAULT_TEMPLATES[0], subject: "Changed" };
     const m = mergeTemplates([edited, tpl()]);
-    expect(m.map((t) => t.id)).toEqual(["verify", "follow-up", "last-note", "news"]);
+    expect(m.map((t) => t.id)).toEqual(["verify", "follow-up", "last-note", "listing-news", "news"]);
     expect(m[0]).toMatchObject({ subject: "Changed", builtIn: true, edited: true });
     expect(m[1]).toMatchObject({ builtIn: true, edited: false });
-    expect(m[3]).toMatchObject({ builtIn: false });
+    expect(m[3]).toMatchObject({ builtIn: true, edited: false });
+    expect(m[4]).toMatchObject({ builtIn: false });
   });
 
   it("drops malformed stored templates instead of failing", () => {

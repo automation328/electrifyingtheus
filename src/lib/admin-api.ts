@@ -5,7 +5,7 @@
 import { getAccessToken } from "@/lib/auth";
 import { maxBinaryBytes, describeTooLarge } from "@/lib/upload-limits";
 import { compressImageForUpload } from "@/lib/image-compress";
-import type { ContactInput, ContactRow, ListingFacts, OutreachSettings, OutreachTemplate, RenderedEmail } from "../../api/_outreach-types";
+import type { ContactInput, ContactRow, ListingFacts, NewsItem, OutreachSettings, OutreachTemplate, RenderedEmail } from "../../api/_outreach-types";
 
 export type AdminTable =
   | "site_blog_posts"
@@ -346,7 +346,7 @@ export type OutreachStep = 1 | 2 | 3;
 
 export type OutreachListedTemplate = OutreachTemplate & { builtIn: boolean; edited: boolean };
 /** Which template a batch uses, plus this batch's one-off subject/body edit. */
-export type OutreachTemplateChoice = { templateId: string; override?: { subject: string; body: string } };
+export type OutreachTemplateChoice = { templateId: string; override?: { subject: string; body: string }; news?: NewsItem[] };
 export type OutreachListFilter = {
   status?: string; q?: string; state?: string; org_kind?: string;
   sent?: "never" | "7d" | "30d" | "older"; clicked?: "yes" | "no";
@@ -381,4 +381,7 @@ export const outreachSearch = (q: { state: string; city: string; sources: Outrea
 export const outreachFindInbox = (url: string) => call<{ emails: string[]; checked: string[]; foundOn: string | null }>({ op: "outreach", action: "find-inbox", url });
 export const outreachImportRows = (rows: Array<Omit<ContactInput, "source"> & { source: string }>) =>
   call<{ imported: number; skipped: number; invalid: number }>({ op: "outreach", action: "import-rows", rows });
+/** Sends the template as `contact` would get it to `to` (blank = the signed-in editor), subject marked [Test]. */
+export const outreachTestSend = (template: OutreachTemplate, contact: Pick<ContactRow, "name" | "org" | "org_kind" | "state">, facts: ListingFacts, to: string, news: NewsItem[] = []) =>
+  call<{ sent: number; failed: { to: string; error: string }[] }>({ op: "outreach", action: "test-send", template, contact, facts, to, news });
 export const outreachCheck = () => call<{ checked: number; bounced: number; complained: number; unknown: number }>({ op: "outreach", action: "check" });

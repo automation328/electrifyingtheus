@@ -6,8 +6,9 @@
 // link and the List-Unsubscribe headers, and the subject says what the email is
 // about. Rendering throws without a mailing address rather than send without one.
 
-import type { CustomValue, ListingFacts, OutreachContact, OutreachSettings, OutreachTemplate, RenderedEmail } from "./_outreach-types.js";
-export type { OutreachTemplate, CustomValue };
+import { blocksFrom, blocksToHtml, type EmailBlock } from "./_email-blocks.js";
+import type { CustomValue, ListingFacts, NewsItem, OutreachContact, OutreachSettings, OutreachTemplate, RenderedEmail } from "./_outreach-types.js";
+export type { OutreachTemplate, CustomValue, NewsItem };
 
 export const SITE = "https://electrifyingtheus.com";
 
@@ -69,6 +70,16 @@ const greeting = (c: OutreachContact) =>
 // Whatever a template says, the sign-off, mailing address, unsubscribe link and
 // List-Unsubscribe headers are added here and cannot be removed.
 
+/** The newsletter-style first email: their listing, then the latest articles. Built in the visual builder. */
+export const NEWSLETTER_BLOCKS: EmailBlock[] = [
+  { id: "nlhead", type: "heading", text: "EV incentives in {state}", size: "large", align: "left", color: BRAND.ink },
+  { id: "nlhi", type: "text", text: "{greeting}", align: "left" },
+  { id: "nllist", type: "listing", which: "listing_paragraph" },
+  { id: "nlline", type: "divider", color: BRAND.line },
+  { id: "nlnews", type: "news", heading: "What's new on Electrifying the US" },
+  { id: "nlask", type: "text", text: "Is anything about your programs out of date or missing? The button below takes a minute, and we'll update the listing.", align: "left" },
+];
+
 export const DEFAULT_TEMPLATES: OutreachTemplate[] = [
   { id: "verify", name: "Verify your listing", kind: "first", subject: "{listing_subject}",
     body: "{greeting}\n\n{listing_paragraph}", cta: "correction", ctaLabel: "" },
@@ -77,14 +88,39 @@ export const DEFAULT_TEMPLATES: OutreachTemplate[] = [
   { id: "last-note", name: "Last note", kind: "follow-up", subject: "Following up: {listing_subject}",
     body: "{greeting}\n\nLast note from me on this. If anything about your programs should change on our site, the link below is the quickest way.",
     cta: "correction", ctaLabel: "" },
+  { id: "listing-news", name: "Listing + latest news (newsletter)", kind: "first", subject: "{listing_subject}",
+    preheader: "Your listing on Electrifying the US, plus what's new on the site.",
+    format: "html", body: blocksToHtml(NEWSLETTER_BLOCKS), blocks: NEWSLETTER_BLOCKS, cta: "correction", ctaLabel: "" },
 ];
 const DEFAULT_FOR_STEP: Record<1 | 2 | 3, string> = { 1: "verify", 2: "follow-up", 3: "last-note" };
 export const defaultTemplateFor = (step: 1 | 2 | 3): OutreachTemplate => DEFAULT_TEMPLATES.find((t) => t.id === DEFAULT_FOR_STEP[step])!;
 
 /** Placeholders an editor may use. The two block ones must sit alone in their paragraph. */
 export const PLACEHOLDERS = ["greeting", "first_name", "org", "state", "program_count", "programs",
-  "listing_line", "listing_paragraph", "listing_subject"] as const;
-const BLOCK = ["programs", "listing_paragraph"];
+  "listing_line", "listing_paragraph", "listing_subject", "news"] as const;
+const BLOCK = ["programs", "listing_paragraph", "news"];
+
+// ── News ({news}): up to 3 site articles, picked per batch ─────────────────────
+export const MAX_NEWS = 3;
+export const newsUrl = (slug: string) =>
+  `${SITE}/news/${encodeURIComponent(slug)}?utm_source=outreach&utm_medium=email&utm_campaign=news`;
+const oneLine = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "");
+/** News items from a request: at most 3, well-formed slugs only, text capped. */
+export function cleanNews(v: unknown): NewsItem[] {
+  if (!Array.isArray(v)) return [];
+  return v.flatMap((x) => {
+    const r = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+    const slug = typeof r.slug === "string" ? r.slug : "";
+    const title = oneLine(r.title, 140);
+    return /^[a-z0-9-]{1,120}$/.test(slug) && title ? [{ slug, title, summary: oneLine(r.summary, 200) }] : [];
+  }).slice(0, MAX_NEWS);
+}
+const newsText = (news: NewsItem[]) => news.map((n) => [`• ${n.title}`, ...(n.summary ? [n.summary] : []), newsUrl(n.slug)].join("\n")).join("\n\n");
+const newsHtml = (news: NewsItem[]) => news.length
+  ? `<ul style="margin:0 0 14px;padding-left:20px">${news.map((n) => `<li style="margin:0 0 10px"><a href="${esc(newsUrl(n.slug))}" style="color:${BRAND.blue};font-weight:600">${esc(n.title)}</a>${n.summary ? `<br><span style="color:${BRAND.muted};font-size:14px">${esc(n.summary)}</span>` : ""}</li>`).join("")}</ul>`
+  : "";
+// Stands in for the news section among a text template's paragraphs; never reaches an email.
+const NEWS_MARK = "\u0000news";
 // {name} or {custom.key}. No spaces or colons, so CSS like {color:red} in HTML is left alone.
 const TOKEN = /\{([A-Za-z_]+|custom\.[a-z0-9_]+)\}/g;
 export const CUSTOM_KEY = /^[a-z0-9_]{1,40}$/;
@@ -131,9 +167,14 @@ export function templatesFrom(v: unknown): OutreachTemplate[] {
       !!t && typeof t === "object" && typeof t.id === "string" && ID.test(t.id) && typeof t.name === "string"
       && (t.kind === "first" || t.kind === "follow-up") && typeof t.subject === "string" && typeof t.body === "string"
       && (t.cta === "correction" || t.cta === "listing" || t.cta === "none") && typeof (t.ctaLabel ?? "") === "string")
-    .map((t) => ({ id: t.id, name: t.name, kind: t.kind, subject: t.subject,
-      ...(typeof t.preheader === "string" && t.preheader ? { preheader: t.preheader } : {}),
-      format: t.format === "html" ? "html" as const : "text" as const, body: t.body, cta: t.cta, ctaLabel: t.ctaLabel ?? "" }));
+    .map((t) => {
+      // Builder templates: the body is always recompiled from the blocks, so the two can never drift apart.
+      const blocks = t.format === "html" && Array.isArray(t.blocks) && t.blocks.length ? blocksFrom(t.blocks) : null;
+      return { id: t.id, name: t.name, kind: t.kind, subject: t.subject,
+        ...(typeof t.preheader === "string" && t.preheader ? { preheader: t.preheader } : {}),
+        format: t.format === "html" ? "html" as const : "text" as const, body: blocks ? blocksToHtml(blocks) : t.body,
+        ...(blocks ? { blocks } : {}), cta: t.cta, ctaLabel: t.ctaLabel ?? "" };
+    });
 }
 
 /** Stored custom values, keeping well-formed ones (first of a duplicate key wins). */
@@ -200,7 +241,8 @@ export function templateWarnings(t: OutreachTemplate, e: RenderedEmail | null, c
     if (words > 200) w.push(`Body is ${words} words. Short emails get more replies: aim for under 150.`);
   }
   const links = html ? (cleanEmailHtml(body).match(/<a\b[^>]*\bhref\s*=/gi) ?? []).length : (body.match(/https?:\/\/\S+/gi) ?? []).length;
-  if (links > 2) w.push(`Body has ${links} links, plus the button. More than 2 links looks like marketing to spam filters.`);
+  const newsLinks = body.includes("{news}") ? 2 : 0; // the editor preview fills {news} with the 2 newest articles
+  if (links + newsLinks > 2) w.push(`Body has ${links + newsLinks} links${newsLinks ? " (including the news section)" : ""}, plus the button. More than 2 links looks like marketing to spam filters.`);
   const anchors = html ? [...body.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/gi)].map((m) => m[1].replace(/<[^>]+>/g, "")) : [];
   if (/\bclick here\b/i.test(visible) || anchors.some((a) => VAGUE_LINK.test(a)))
     w.push(`"Click here" says nothing about where a link goes. Name the destination, e.g. "See your listing".`);
@@ -237,6 +279,7 @@ export function renderOutreachEmail(
   f: ListingFacts,
   s: OutreachSettings,
   t: OutreachTemplate = defaultTemplateFor(step),
+  news: NewsItem[] = [],
 ): RenderedEmail {
   const address = s.mailingAddress.trim();
   if (!address) throw new Error("Outreach emails need a mailing address (CAN-SPAM). Set it in the Outreach settings.");
@@ -260,6 +303,7 @@ export function renderOutreachEmail(
     .map((p) =>
       p === "{listing_paragraph}" ? firstBody(c, f)
       : p === "{programs}" ? f.programs.map((x) => `• ${x}`)
+      : p === "{news}" ? (news.length ? [NEWS_MARK] : [])
       : p.split("\n").map((l) => fill(l.trim())))
     .filter((b) => b.length);
 
@@ -294,12 +338,13 @@ export function renderOutreachEmail(
   const bodyHtml = t.format === "html"
     ? cleanEmailHtml(t.body).replace(TOKEN, (_, k: string) =>
       k === "programs" ? lineHtml(f.programs.map((x) => `• ${x}`))
+      : k === "news" ? newsHtml(news)
       : k === "listing_paragraph" ? lineHtml(firstBody(c, f))
       : esc(values[k] ?? ""))
     : "";
 
   const text = [
-    t.format === "html" ? htmlToText(bodyHtml) : blocks.map((b) => b.join("\n")).join("\n\n"),
+    t.format === "html" ? htmlToText(bodyHtml) : blocks.map((b) => (b[0] === NEWS_MARK ? newsText(news) : b.join("\n"))).join("\n\n"),
     "",
     ...(links.length ? [...links, ""] : []),
     `— ${s.senderName}`,
@@ -321,7 +366,7 @@ export function renderOutreachEmail(
  <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;
   background:#fff;border:1px solid ${BRAND.line};border-radius:14px">
   <tr><td style="padding:32px">
-   ${t.format === "html" ? bodyHtml : blocks.flat().map(p).join("\n   ")}${button}
+   ${t.format === "html" ? bodyHtml : blocks.map((b) => (b[0] === NEWS_MARK ? newsHtml(news) : b.map(p).join("\n   "))).join("\n   ")}${button}
    <p style="margin:0 0 24px;color:${BRAND.muted}">— ${esc(s.senderName)}</p>
    <p style="margin:0;font-size:13px;color:${BRAND.muted}">${esc(s.senderName)} · ${esc(address)}<br>
     Don't want these emails? <a href="${esc(unsub)}" style="color:${BRAND.muted}">Unsubscribe</a></p>

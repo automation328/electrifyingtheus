@@ -11,12 +11,13 @@
 //   { action:"suppress", email }                         → { ok }
 //   { action:"import", source:"clean-cities" }           → { imported, skipped, nextOffset }
 //   { action:"import", source:"page", url, org, state }  → { imported, skipped, nextOffset }
-//   { action:"preview", ids, step, facts }               → { send, excluded, sample, remainingToday }
-//   { action:"send",    ids, step, facts }               → { sent, failed, excluded }
+//   { action:"preview", ids, step, facts, news? }        → { send, excluded, sample, remainingToday }
+//   { action:"send",    ids, step, facts, news? }        → { sent, failed, excluded }   (news: up to 3 articles for {news})
 //   { action:"check", sinceDays? }                       → { checked, bounced, complained }
+//   { action:"test-send", template, contact, facts, news?, to? } → { sent, failed }  (to: up to 5 addresses; blank = the editor)
 
 import { normalizeEmail, planBatch, sendBatch, startOfDayNY } from "./_outreach.js";
-import { renderOutreachEmail, mergeTemplates, templateErrors, templatesFrom, defaultTemplateFor, customValuesFrom } from "./_outreach-email.js";
+import { renderOutreachEmail, mergeTemplates, templateErrors, templatesFrom, defaultTemplateFor, customValuesFrom, cleanNews } from "./_outreach-email.js";
 import { searchContacts, findInboxes, SEARCH_SOURCES, type SearchSource } from "./_outreach-search.js";
 import { SOURCES, dedupeInputs, extractProgramContact, parseCleanCities } from "./_outreach-sources.js";
 import type { GhlPush } from "./_outreach-ghl.js";
@@ -370,6 +371,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     if (!ids.length) return bad(400, "no_contacts");
     if (step !== 1 && step !== 2 && step !== 3) return bad(400, "invalid_step");
     const facts = cleanFacts(b.facts);
+    const news = cleanNews(b.news);
     const now = d.now();
     const [contacts, settings, sentToday] = await Promise.all([store.byIds(ids), store.settings(), store.sentSince(startOfDayNY(now))]);
     const suppressed = await store.suppressed(contacts.map((c) => normalizeEmail(c.email)));
@@ -396,7 +398,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
 
     if (action === "preview") {
       const first = plan.send[0];
-      const sample = first && hasAddress ? renderOutreachEmail(first, step, facts[first.id], settings, template) : null;
+      const sample = first && hasAddress ? renderOutreachEmail(first, step, facts[first.id], settings, template, news) : null;
       return ok({
         send: plan.send.map((c) => c.id),
         excluded: plan.excluded,
@@ -410,7 +412,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     if (!hasAddress) return bad(400, "no_mailing_address");
     if (!hasReplyTo) return bad(400, "no_reply_to", "Set a reply-to inbox in the Outreach settings first.");
     const r = await sendBatch({
-      plan: plan.send, step, facts, settings, from: d.from, actor, now, template,
+      plan: plan.send, step, facts, settings, from: d.from, actor, now, template, news,
       deps: {
         resend: d.resendSend,
         log: (row) => store.logSend(row),
@@ -420,6 +422,39 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
       },
     });
     return ok({ ...r, excluded: plan.excluded }, { target: `step ${step}`, summary: `sent ${r.sent}, failed ${r.failed.length}` });
+  }
+
+  if (action === "test-send") {
+    // The email as the previewed contact would get it, sent to the editor's own inbox(es).
+    if (!d.from) return bad(500, "not_configured", "RESEND_OUTREACH_FROM is not set.");
+    const typed = str(b.to, 600);
+    const to = [...new Set((typed ? typed.split(/[\s,;]+/) : [actor]).map((e) => normalizeEmail(e)).filter(Boolean))];
+    if (!to.length || to.length > 5 || to.some((e) => !EMAIL.test(e))) return bad(400, "invalid_email", "Enter up to 5 valid email addresses.");
+    const raw = (b.template && typeof b.template === "object" ? b.template : {}) as Record<string, unknown>;
+    const [template] = templatesFrom([{ ...raw, id: "test", name: str(raw.name, 120) || "Test" }]);
+    if (!template) return bad(400, "template_invalid", "The template is incomplete.");
+    const settings = await store.settings();
+    const tErrs = templateErrors(template, (settings.customValues ?? []).map((v) => v.key));
+    if (tErrs.length) return bad(400, "template_invalid", tErrs.join("; "));
+    const fx = cleanFacts({ test: b.facts }).test;
+    if (!fx) return bad(400, "no_facts", "Pick a contact to preview as.");
+    const c = (b.contact && typeof b.contact === "object" ? b.contact : {}) as Record<string, unknown>;
+    const kind = ORG_KINDS.has(c.org_kind as OrgKind) ? (c.org_kind as OrgKind) : "other";
+    // A made-up id and unsubscribe token: a click or unsubscribe in a test never touches a real contact.
+    const contact = { id: "test", name: str(c.name, 120), role: "", org: str(c.org, 160) || "Your organization", org_kind: kind,
+      email: to[0], state: STATE.test(str(c.state, 2)) ? str(c.state, 2) : null, utility_key: null, status: "approved", step: 0,
+      last_sent_at: null, unsub_token: "0".repeat(36) };
+    // Like the preview, a test may go out before the mailing address is set.
+    const s = { ...settings, mailingAddress: settings.mailingAddress.trim() || "[Your mailing address]" };
+    const email = renderOutreachEmail(contact, template.kind === "first" ? 1 : 2, fx, s, template, cleanNews(b.news));
+    const failed: { to: string; error: string }[] = [];
+    for (const [i, addr] of to.entries()) {
+      if (i) await d.sleep(600); // Resend allows ~2 requests/second
+      const r = await d.resendSend({ ...email, subject: `[Test] ${email.subject}`, to: addr, from: d.from, replyTo: settings.replyTo,
+        idempotencyKey: `outreach-test-${addr}-${d.now().getTime()}` }).catch((e) => ({ error: e instanceof Error ? e.message : String(e) }));
+      if (r.error || !("id" in r && r.id)) failed.push({ to: addr, error: r.error ?? "No id returned" });
+    }
+    return ok({ sent: to.length - failed.length, failed }, { target: to.join(", "), summary: `test email "${template.name}" sent ${to.length - failed.length}/${to.length}` });
   }
 
   if (action === "check") {

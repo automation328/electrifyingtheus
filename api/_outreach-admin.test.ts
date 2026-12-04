@@ -126,7 +126,7 @@ describe("op outreach", () => {
     it("lists built-ins and stored templates", async () => {
       const { store } = memoryStore([], { templates: [news] });
       const r = await handleOutreach({ action: "list" }, "editor", "e@x.org", deps(store));
-      expect((r.body as { templates: { id: string }[] }).templates.map((t) => t.id)).toEqual(["verify", "follow-up", "last-note", "news"]);
+      expect((r.body as { templates: { id: string }[] }).templates.map((t) => t.id)).toEqual(["verify", "follow-up", "last-note", "listing-news", "news"]);
     });
 
     it("previews and sends the chosen template", async () => {
@@ -255,6 +255,66 @@ describe("op outreach", () => {
     const r = await handleOutreach({ action: "check" }, "editor", "e@x.org", d);
     expect(r.body).toMatchObject({ checked: 2, bounced: 0, complained: 0, unknown: 1 });
     expect(sleep).toHaveBeenCalledWith(600);
+  });
+});
+
+describe("news in a batch", () => {
+  it("previews and sends with the picked articles, the same for everyone", async () => {
+    const rs = [row(), row()];
+    const custom = { id: "news-tpl", name: "News", kind: "first" as const, subject: "Hi", format: "text" as const, body: "{greeting}\n\n{news}", cta: "none" as const, ctaLabel: "" };
+    const { store } = memoryStore(rs, { templates: [custom] });
+    const resendSend = vi.fn(async (_e: unknown) => ({ id: "rs" }));
+    const news = [{ slug: "ohio-rebate", title: "Ohio rebate", summary: "" }, { slug: "x/../y", title: "Bad" }];
+    const ids = rs.map((r) => r.id);
+    const p = await handleOutreach({ action: "preview", ids, step: 1, facts: factsFor(rs), templateId: "news-tpl", news }, "editor", "e@x.org", deps(store));
+    expect((p.body as { sample: { text: string } }).sample.text).toContain("• Ohio rebate");
+    await handleOutreach({ action: "send", ids, step: 1, facts: factsFor(rs), templateId: "news-tpl", news }, "editor", "e@x.org", deps(store, { resendSend }));
+    expect(resendSend).toHaveBeenCalledTimes(2);
+    for (const [e] of resendSend.mock.calls) {
+      expect((e as { text: string }).text).toContain("https://electrifyingtheus.com/news/ohio-rebate?");
+      expect((e as { text: string }).text).not.toContain("Bad");
+    }
+  });
+});
+
+describe("test-send", () => {
+  const template = { name: "Spring", kind: "first", subject: "Hi {org}", body: "{greeting}\n\nNews.", cta: "correction", ctaLabel: "" };
+  const contact = { name: "Ann Lee", org: "Evergy", org_kind: "utility", state: "OH" };
+
+  it("sends the previewed email to the typed addresses, marked [Test], with no real contact's links", async () => {
+    const { store, sends } = memoryStore([]);
+    const resendSend = vi.fn(async (_e: unknown) => ({ id: "rs" }));
+    const r = await handleOutreach({ action: "test-send", template, contact, facts, to: "me@x.org, boss@x.org" }, "editor", "ed@x.org", deps(store, { resendSend }));
+    expect(r.body).toEqual({ sent: 2, failed: [] });
+    expect(resendSend.mock.calls.map((c) => (c[0] as { to: string }).to)).toEqual(["me@x.org", "boss@x.org"]);
+    const e = resendSend.mock.calls[0][0] as { subject: string; html: string };
+    expect(e.subject).toBe("[Test] Hi Evergy");
+    expect(e.html).toContain("Hi Ann,");
+    expect(e.html).toContain(`t=${"0".repeat(36)}`); // made-up unsubscribe token
+    expect(e.html).toContain("utm_content=test");
+    expect(sends).toEqual([]); // not logged as an outreach send, so it never counts toward the daily limit
+    expect(r.activity?.summary).toMatch(/test email "Spring" sent 2\/2/);
+  });
+
+  it("sends to the signed-in editor when no address is typed, and refuses bad addresses", async () => {
+    const { store } = memoryStore([]);
+    const resendSend = vi.fn(async (_e: unknown) => ({ id: "rs" }));
+    await handleOutreach({ action: "test-send", template, contact, facts, to: "" }, "editor", "ed@x.org", deps(store, { resendSend }));
+    expect((resendSend.mock.calls[0][0] as { to: string }).to).toBe("ed@x.org");
+    const bad = await handleOutreach({ action: "test-send", template, contact, facts, to: "nope" }, "editor", "ed@x.org", deps(store, { resendSend }));
+    expect(bad.status).toBe(400);
+    const tooMany = await handleOutreach({ action: "test-send", template, contact, facts, to: "a@x.org,b@x.org,c@x.org,d@x.org,e@x.org,f@x.org" }, "editor", "ed@x.org", deps(store, { resendSend }));
+    expect(tooMany.status).toBe(400);
+    const broken = await handleOutreach({ action: "test-send", template: { ...template, subject: "{oops}" }, contact, facts, to: "" }, "editor", "ed@x.org", deps(store, { resendSend }));
+    expect(broken.body).toMatchObject({ error: "template_invalid" });
+  });
+
+  it("works before the mailing address is set, like the preview", async () => {
+    const { store } = memoryStore([], { address: "" });
+    const resendSend = vi.fn(async (_e: unknown) => ({ id: "rs" }));
+    const r = await handleOutreach({ action: "test-send", template, contact, facts, to: "" }, "editor", "ed@x.org", deps(store, { resendSend }));
+    expect(r.status).toBe(200);
+    expect((resendSend.mock.calls[0][0] as { html: string }).html).toContain("[Your mailing address]");
   });
 });
 

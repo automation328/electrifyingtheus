@@ -33,6 +33,7 @@ vi.mock("@/lib/admin-api", () => ({
   outreachFindInbox: vi.fn(async () => ({ emails: ["sales@joesford.example"], checked: ["https://joesford.example"] })),
   outreachImportRows: vi.fn(async () => ({ imported: 2, skipped: 0, invalid: 0 })),
   outreachMarkReplied: vi.fn(async () => ({ marked: 1, skipped: 0, notFound: ["who@y.org"] })),
+  outreachTestSend: vi.fn(async () => ({ sent: 1, failed: [] })),
   outreachAdd: vi.fn(), outreachUpdate: vi.fn(), outreachSuppress: vi.fn(), outreachImport: vi.fn(async () => ({ imported: 1, skipped: 0, nextOffset: null })), outreachCheck: vi.fn(),
   listRows: vi.fn(async () => [{ id: "s1", key: "outreach", value: { mailingAddress: "1 Main St", dailyCap: 30 } }]),
   insertRow: vi.fn(), updateRow: vi.fn(async () => ({})),
@@ -148,6 +149,90 @@ describe("OutreachManager", () => {
     fireEvent.click(mobile);
     expect(mobile).toHaveAttribute("aria-pressed", "true");
     expect(within(pane).getByTitle(/template email preview/i).style.width).toBe("375px");
+  });
+
+  it("designs an email in the visual builder: adds, edits, reorders and deletes blocks, previews and saves", async () => {
+    vi.mocked(api.updateRow).mockClear();
+    render(<QueryClientProvider client={new QueryClient()}><OutreachManager /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: /^templates$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /design email/i }));
+    expect((screen.getByLabelText(/^format$/i) as HTMLSelectElement).value).toBe("builder");
+    const list = screen.getByRole("list", { name: /email blocks/i });
+    expect(within(list).getAllByRole("listitem")).toHaveLength(4); // starter: heading, greeting, listing, closing line
+    fireEvent.change(screen.getByLabelText(/template name/i), { target: { value: "Spring news" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /add button block/i }));
+    fireEvent.change(screen.getByLabelText(/button text/i), { target: { value: "Book a call" } });
+    fireEvent.change(screen.getByLabelText(/^link \(/i), { target: { value: "https://cal.example/etu" } });
+    const frame = () => within(screen.getByRole("region", { name: /template preview/i })).getByTitle(/template email preview/i).getAttribute("srcdoc") ?? "";
+    expect(frame()).toContain('href="https://cal.example/etu"');
+    expect(frame()).toContain("Book a call");
+    expect(frame()).toContain("EV incentives in Ohio"); // heading's {state} filled for the preview contact
+
+    // The new button is last; move it up one, past the closing text.
+    fireEvent.click(screen.getByRole("button", { name: /move button block 5 up/i }));
+    expect(within(list).getAllByRole("listitem")[3]).toHaveTextContent(/button/i);
+    fireEvent.click(screen.getByRole("button", { name: /delete heading block 1/i }));
+    expect(frame()).not.toContain("EV incentives in Ohio");
+
+    fireEvent.click(screen.getByRole("button", { name: /save template/i }));
+    await waitFor(() => expect(api.updateRow).toHaveBeenCalled());
+    const saved = (vi.mocked(api.updateRow).mock.calls[0][2] as { value: { templates: { format?: string; body: string; blocks?: { type: string }[] }[] } }).value.templates[0];
+    expect(saved).toMatchObject({ format: "html" });
+    expect(saved.blocks?.map((x) => x.type)).toEqual(["text", "listing", "button", "text"]);
+    expect(saved.body).toContain("Book a call");
+  });
+
+  it("switches a plain-text template into the builder, keeping its words and placeholders", async () => {
+    render(<QueryClientProvider client={new QueryClient()}><OutreachManager /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: /^templates$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /new template/i }));
+    fireEvent.change(screen.getByLabelText(/template body/i), { target: { value: "{greeting}\n\n{listing_paragraph}\n\nThanks!" } });
+    fireEvent.change(screen.getByLabelText(/^format$/i), { target: { value: "builder" } });
+    const items = within(screen.getByRole("list", { name: /email blocks/i })).getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual([expect.stringMatching(/text.*\{greeting\}/i), expect.stringMatching(/listing/i), expect.stringMatching(/thanks!/i)]);
+  });
+
+  it("picks the news articles for a batch: 2 newest by default, a change needs a fresh preview, Send uses what was previewed", async () => {
+    vi.mocked(api.outreachPreview).mockClear(); vi.mocked(api.outreachSend).mockClear();
+    const orig = vi.mocked(api.outreachList).getMockImplementation()!;
+    const base = await orig({});
+    vi.mocked(api.outreachList).mockImplementation(async () => ({ ...base, templates: [...(base.templates ?? []),
+      { id: "with-news", name: "With news", kind: "first", subject: "Hi", body: "{greeting}\n\n{news}", cta: "correction", ctaLabel: "", builtIn: false, edited: false }] }));
+    render(<QueryClientProvider client={new QueryClient()}><OutreachManager /></QueryClientProvider>);
+    fireEvent.click(await screen.findByLabelText(/select ann/i));
+    fireEvent.change(screen.getByLabelText(/^template$/i), { target: { value: "with-news" } });
+    fireEvent.click(screen.getByRole("button", { name: /^preview$/i }));
+    const picker = await screen.findByRole("group", { name: /news for this batch/i });
+    const boxes = within(picker).getAllByRole("checkbox") as HTMLInputElement[];
+    expect(boxes.filter((b) => b.checked)).toHaveLength(2);
+    const sentNews = vi.mocked(api.outreachPreview).mock.calls[0][3]?.news ?? [];
+    expect(sentNews).toHaveLength(2);
+
+    fireEvent.click(boxes[2]); // a third article: preview is now out of date
+    expect(screen.getByRole("button", { name: /send 1 email/i })).toBeDisabled();
+    fireEvent.click(screen.getByRole("button", { name: /update preview/i }));
+    await waitFor(() => expect(vi.mocked(api.outreachPreview)).toHaveBeenCalledTimes(2));
+    expect(vi.mocked(api.outreachPreview).mock.calls[1][3]?.news).toHaveLength(3);
+    expect(boxes[3].disabled).toBe(true); // 3 is the limit
+    await waitFor(() => expect(screen.getByRole("button", { name: /send 1 email/i })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: /send 1 email/i }));
+    await waitFor(() => expect(api.outreachSend).toHaveBeenCalled());
+    expect(vi.mocked(api.outreachSend).mock.calls[0][3]?.news?.map((n) => n.slug)).toEqual(vi.mocked(api.outreachPreview).mock.calls[1][3]?.news?.map((n) => n.slug));
+    vi.mocked(api.outreachList).mockImplementation(orig);
+  });
+
+  it("sends a test of the template being edited to a typed address", async () => {
+    render(<QueryClientProvider client={new QueryClient()}><OutreachManager /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("button", { name: /^templates$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /design email/i }));
+    fireEvent.change(screen.getByLabelText(/send a test to/i), { target: { value: "me@x.org" } });
+    fireEvent.click(screen.getByRole("button", { name: /send test/i }));
+    expect(await screen.findByText(/test sent to me@x.org/i)).toBeInTheDocument();
+    const [tpl, contact, , to] = vi.mocked(api.outreachTestSend).mock.calls[0];
+    expect(tpl).toMatchObject({ format: "html", blocks: expect.any(Array) });
+    expect(contact).toMatchObject({ org: "Org", state: "OH" });
+    expect(to).toBe("me@x.org");
   });
 
   it("writes a template in HTML with the code editor and previews it", async () => {

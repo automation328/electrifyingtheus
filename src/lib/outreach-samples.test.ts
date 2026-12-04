@@ -15,10 +15,11 @@ const FACTS: [string, OutreachContact, ListingFacts][] = [
 ];
 
 describe("sample templates", () => {
-  it("has 6 HTML designs and 5 plain-text emails, with unique names", () => {
-    expect(SAMPLE_TEMPLATES.filter((t) => t.format === "html")).toHaveLength(6);
+  it("has 1 visual-builder newsletter, 7 HTML designs and 5 plain-text emails, with unique names", () => {
+    expect(SAMPLE_TEMPLATES.filter((t) => t.blocks)).toHaveLength(1);
+    expect(SAMPLE_TEMPLATES.filter((t) => t.format === "html" && !t.blocks)).toHaveLength(7);
     expect(SAMPLE_TEMPLATES.filter((t) => t.format !== "html")).toHaveLength(5);
-    expect(new Set(SAMPLE_TEMPLATES.map((t) => t.name)).size).toBe(11);
+    expect(new Set(SAMPLE_TEMPLATES.map((t) => t.name)).size).toBe(13);
   });
 
   for (const t of SAMPLE_TEMPLATES) {

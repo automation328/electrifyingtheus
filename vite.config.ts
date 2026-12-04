@@ -15,7 +15,8 @@ export default defineConfig(({ mode }) => ({
     // serverless functions (lead capture, incentives, events feed) work while
     // the app is served by Vite. No effect on the production build.
     proxy: {
-      "/api": {
+      // Not /api/_*.ts: those are shared modules the admin imports as source (Vercel never serves them).
+      "^/api/(?!_)": {
         target: process.env.VERCEL_DEV_URL || "http://localhost:3000",
         changeOrigin: true,
       },

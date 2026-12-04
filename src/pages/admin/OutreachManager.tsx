@@ -8,20 +8,23 @@
 
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Send, Loader2, AlertCircle, Search, Download, Plus, RefreshCw, Settings2, ExternalLink, X, FileText, Braces, Monitor, Smartphone } from "lucide-react";
+import { Send, Loader2, AlertCircle, Search, Download, Plus, RefreshCw, Settings2, ExternalLink, X, FileText, Braces, Monitor, Smartphone, LayoutTemplate } from "lucide-react";
 import CodeEditor from "@/components/admin/CodeEditor";
+import EmailBuilder from "@/components/admin/EmailBuilder";
+import { blocksToHtml, blocksFromText, newEmailBlock, type EmailBlock } from "../../../api/_email-blocks";
 import PageHeader from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
-  outreachList, outreachAdd, outreachUpdate, outreachSuppress, outreachImport, outreachPreview, outreachSend, outreachCheck,
+  outreachList, outreachAdd, outreachUpdate, outreachSuppress, outreachImport, outreachPreview, outreachSend, outreachCheck, outreachTestSend,
   outreachSearch, outreachFindInbox, outreachImportRows, outreachMarkReplied, type OutreachSearchResult, type OutreachSearchSource, type OutreachListFilter,
   listRows, insertRow, updateRow, type OutreachRow, type OutreachStep, type OutreachExclusion, type OutreachListedTemplate,
 } from "@/lib/admin-api";
 import { templateErrors, templateWarnings, PLACEHOLDERS, renderOutreachEmail, htmlToText, CUSTOM_KEY } from "../../../api/_outreach-email";
 import { listingFactsFor } from "@/lib/outreach-listing";
+import { usePosts } from "@/hooks/use-content";
 import { SAMPLE_TEMPLATES } from "@/lib/outreach-samples";
 import { STATE_NAMES } from "@/data/incentives";
-import type { CustomValue, ListingFacts, OrgKind, OutreachSettings, OutreachTemplate, RenderedEmail } from "../../../api/_outreach-types";
+import type { CustomValue, ListingFacts, NewsItem, OrgKind, OutreachSettings, OutreachTemplate, RenderedEmail } from "../../../api/_outreach-types";
 
 const STATUSES = ["new", "approved", "emailed", "replied", "corrected", "unsubscribed", "bounced", "rejected"] as const;
 const REASON: Record<OutreachExclusion["reason"], string> = {
@@ -40,6 +43,13 @@ const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString() : 
 const DEFAULT_ID: Record<OutreachStep, string> = { 1: "verify", 2: "follow-up", 3: "last-note" };
 const kindFor = (step: OutreachStep): OutreachTemplate["kind"] => (step === 1 ? "first" : "follow-up");
 type Draft = { subject: string; body: string };
+
+/** An article's excerpt as a one-line summary: whole words, at most 200 characters. */
+const summaryOf = (x: string) => {
+  const t = x.replace(/\s+/g, " ").trim();
+  return t.length <= 200 ? t : `${t.slice(0, 197).replace(/\s+\S*$/, "")}…`;
+};
+const MAX_NEWS = 3;
 
 const OutreachManager = () => {
   const qc = useQueryClient();
@@ -75,7 +85,19 @@ const OutreachManager = () => {
   // The subject/body being edited for this batch, and the version the preview shows.
   const [draft, setDraft] = useState<Draft | null>(null);
   const [previewed, setPreviewed] = useState<Draft | null>(null);
-  const dirty = !!draft && !!previewed && (draft.subject !== previewed.subject || draft.body !== previewed.body);
+  // {news}: the same articles the News page lists, newest first.
+  const { posts } = usePosts();
+  const newsItems = useMemo((): NewsItem[] => [...posts]
+    .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
+    .slice(0, 10).map((p) => ({ slug: p.slug, title: p.title, summary: summaryOf(p.excerpt ?? "") })), [posts]);
+  const newestNews = useMemo(() => newsItems.slice(0, 2), [newsItems]);
+  // Per-batch picks (null = the 2 newest) and the articles the current preview showed: Send uses exactly those.
+  const [newsPicks, setNewsPicks] = useState<string[] | null>(null);
+  const [previewedNews, setPreviewedNews] = useState<NewsItem[] | null>(null);
+  const pickedNews = newsPicks ? newsItems.filter((n) => newsPicks.includes(n.slug)) : newestNews;
+  const batchNews = (draft?.body ?? templates.find((t) => t.id === templateId)?.body ?? "").includes("{news}");
+  const newsDirty = batchNews && !!previewedNews && previewedNews.map((n) => n.slug).join() !== pickedNews.map((n) => n.slug).join();
+  const dirty = (!!draft && !!previewed && (draft.subject !== previewed.subject || draft.body !== previewed.body)) || newsDirty;
   const [confirmSuppress, setConfirmSuppress] = useState("");
   const [editing, setEditing] = useState<OutreachRow | null>(null);
   // Follow-ups: replies reach the reply-to inbox, not this page, so the editor confirms they checked it.
@@ -106,20 +128,21 @@ const OutreachManager = () => {
   const refilter = (f: () => void) => { setSelected(new Set()); setPreview(null); f(); };
   const allOn = rows.length > 0 && rows.every((r) => selected.has(r.id));
 
-  const choice = (d: Draft | null) => ({ templateId, ...(d ? { override: d } : {}) });
+  const choice = (d: Draft | null, news: NewsItem[] | null) => ({ templateId, ...(d ? { override: d } : {}), ...(news?.length ? { news } : {}) });
   const batchHtml = templates.find((t) => t.id === templateId)?.format === "html";
   // Preview resets the draft to the saved template; "Update preview" keeps the edits.
   const doPreview = (keepEdits = false) => run("preview", async () => {
     const saved = templates.find((t) => t.id === templateId);
     const d = keepEdits && draft ? draft : saved ? { subject: saved.subject, body: saved.body } : null;
-    const p = await outreachPreview(ids, step, facts, choice(d));
+    const news = (d?.body ?? "").includes("{news}") ? pickedNews : null;
+    const p = await outreachPreview(ids, step, facts, choice(d, news));
     setPreview(p); setInboxChecked(false);
-    setDraft(d); setPreviewed(d);
+    setDraft(d); setPreviewed(d); setPreviewedNews(news);
     return `Preview ready: ${p.send.length} will be sent${p.excluded.length ? `, ${p.excluded.length} skipped` : ""}. Review it below before sending.`;
   });
   const doSend = () => run("send", async () => {
-    const r = await outreachSend(preview?.send ?? [], step, facts, choice(previewed));
-    setPreview(null); setSelected(new Set()); setDraft(null); setPreviewed(null);
+    const r = await outreachSend(preview?.send ?? [], step, facts, choice(previewed, previewedNews));
+    setPreview(null); setSelected(new Set()); setDraft(null); setPreviewed(null); setPreviewedNews(null); setNewsPicks(null);
     return `Sent ${r.sent}${r.failed.length ? `, ${r.failed.length} failed (${r.failed[0].error})` : ""}${r.excluded.length ? `, ${r.excluded.length} skipped` : ""}.`;
   });
 
@@ -169,7 +192,7 @@ const OutreachManager = () => {
       {panel === "find" && <FindPanel busy={busy} run={run} />}
       {panel === "add" && <AddPanel busy={busy} run={run} onDone={() => setPanel("")} />}
       {panel === "settings" && settings && <SettingsPanel initial={settings} busy={busy} run={run} />}
-      {panel === "templates" && <TemplatesPanel templates={templates} busy={busy} run={run} rows={rows} settings={settings} />}
+      {panel === "templates" && <TemplatesPanel templates={templates} busy={busy} run={run} rows={rows} settings={settings} news={newestNews} />}
       {panel === "custom" && <CustomValuesPanel initial={settings?.customValues ?? []} templates={templates} busy={busy} run={run} />}
 
       <div className="flex flex-wrap items-center gap-2 mb-3">
@@ -247,6 +270,23 @@ const OutreachManager = () => {
               <iframe title="Email preview" sandbox="" srcDoc={preview.sample.html} className="w-full h-[420px] rounded-lg border border-border bg-white" />
             </>
           ) : preview.warning === "no_mailing_address" && <p role="alert" className="text-sm text-destructive">Add a mailing address in Settings to preview and send.</p>}
+          {batchNews && (
+            <fieldset className="rounded-lg border border-border p-3 space-y-1.5">
+              <legend className="px-1 text-sm font-semibold text-foreground">News for this batch</legend>
+              <p className="text-xs text-muted-foreground">Pick up to {MAX_NEWS} articles for {"{news}"}. None picked: the 2 newest. Everyone in this batch gets the same ones.</p>
+              {!newsItems.length && <p className="text-sm text-muted-foreground">No published articles yet, so the news section is left out.</p>}
+              {newsItems.map((n) => {
+                const on = pickedNews.some((x) => x.slug === n.slug);
+                return (
+                  <label key={n.slug} className="flex items-start gap-2 text-sm">
+                    <input type="checkbox" className="mt-1 h-4 w-4" checked={on} disabled={!on && pickedNews.length >= MAX_NEWS}
+                      onChange={() => setNewsPicks((cur) => { const base = cur ?? newestNews.map((x) => x.slug); return on ? base.filter((s) => s !== n.slug) : [...base, n.slug]; })} />
+                    <span><span className="font-semibold text-foreground">{n.title}</span>{n.summary && <span className="block text-xs text-muted-foreground">{n.summary}</span>}</span>
+                  </label>);
+              })}
+              {newsDirty && <p role="status" className="text-xs text-amber-800">Update the preview to send these articles.</p>}
+            </fieldset>
+          )}
           {draft && (
             <div className="grid gap-2 rounded-lg border border-border p-3">
               <p className="text-xs text-muted-foreground">Edit for this batch only. Saved templates don't change. Placeholders: {[...PLACEHOLDERS, ...(settings?.customValues ?? []).map((v) => `custom.${v.key}`)].map((x) => `{${x}}`).join(" ")}</p>
@@ -713,7 +753,16 @@ async function saveOutreachSettings(patch: Record<string, unknown>) {
 
 const plain = (t: OutreachTemplate): OutreachTemplate =>
   ({ id: t.id, name: t.name, kind: t.kind, subject: t.subject, ...(t.preheader?.trim() ? { preheader: t.preheader } : {}),
-    ...(t.format === "html" ? { format: "html" as const } : {}), body: t.body, cta: t.cta, ctaLabel: t.ctaLabel });
+    ...(t.format === "html" ? { format: "html" as const } : {}), body: t.body,
+    ...(t.format === "html" && t.blocks?.length ? { blocks: t.blocks } : {}), cta: t.cta, ctaLabel: t.ctaLabel });
+
+/** A builder email to start from: a heading, the greeting, the adaptive intro and a sign-off line. */
+const starterBlocks = (): EmailBlock[] => [
+  newEmailBlock("heading"),
+  { ...(newEmailBlock("text") as Extract<EmailBlock, { type: "text" }>), text: "{greeting}" },
+  newEmailBlock("listing"),
+  { ...(newEmailBlock("text") as Extract<EmailBlock, { type: "text" }>), text: "If anything is out of date, the button below takes a minute." },
+];
 
 /** Switching a body between plain text and HTML keeps its words and placeholders. */
 const BLOCK_ALONE = /^\{(programs|listing_paragraph)\}$/;
@@ -735,7 +784,7 @@ type PreviewOption = { id: string; label: string; contact: OutreachRow; facts: L
 type InsertField = "tpl-subject" | "tpl-preheader" | "tpl-body";
 const INSERT_KEY = { "tpl-subject": "subject", "tpl-preheader": "preheader", "tpl-body": "body" } as const;
 const INSERT_NAME = { "tpl-subject": "subject", "tpl-preheader": "preview text", "tpl-body": "body" } as const;
-const BLOCK_TOKENS = new Set(["programs", "listing_paragraph"]);
+const BLOCK_TOKENS = new Set(["programs", "listing_paragraph", "news"]);
 
 // Shown in the template preview when no imported contact has a state yet.
 const SAMPLE_CONTACT: OutreachRow = {
@@ -744,8 +793,10 @@ const SAMPLE_CONTACT: OutreachRow = {
   source: "sample", source_url: "https://example.com", clicked_at: null, notes: "",
 };
 
-function TemplatesPanel({ templates, busy, run, rows, settings }: {
+function TemplatesPanel({ templates, busy, run, rows, settings, news }: {
   templates: OutreachListedTemplate[]; busy: string; run: RunFn; rows: OutreachRow[]; settings?: OutreachSettings;
+  /** The 2 newest articles: what {news} shows in this preview and in test emails. */
+  news: NewsItem[];
 }) {
   const [form, setForm] = useState<(OutreachTemplate & { isNew: boolean; builtIn: boolean }) | null>(null);
   // Live preview: render the template being edited exactly as the server would, for a real contact.
@@ -774,19 +825,36 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
     try {
       const t = plain({ ...form, name: form.name.trim() || "Preview" });
       const s = { ...(settings ?? { dailyCap: 30, senderName: "Electrifying the US", replyTo: "" }), mailingAddress: settings?.mailingAddress.trim() || "[Your mailing address]" };
-      return { email: renderOutreachEmail(sample.contact, form.kind === "first" ? 1 : 2, sample.facts, s, t) };
+      return { email: renderOutreachEmail(sample.contact, form.kind === "first" ? 1 : 2, sample.facts, s, t, news) };
     } catch (e) {
       return { error: e instanceof Error ? e.message : String(e) };
     }
-  }, [form, sample, settings]);
+  }, [form, sample, settings, news]);
   const [errors, setErrors] = useState<string[]>([]);
+  const [testTo, setTestTo] = useState("");
+  const [test, setTest] = useState<{ busy?: boolean; tone?: "ok" | "err"; text?: string }>({});
+  const sendTest = async () => {
+    if (!form) return;
+    setTest({ busy: true });
+    try {
+      const { contact: c } = sample;
+      const r = await outreachTestSend(plain({ ...form, name: form.name.trim() || "Untitled" }), { name: c.name, org: c.org, org_kind: c.org_kind, state: c.state }, sample.facts, testTo, news);
+      setTest(r.failed.length
+        ? { tone: "err", text: `Sent ${r.sent}. Failed: ${r.failed.map((f) => `${f.to} (${f.error})`).join(", ")}` }
+        : { tone: "ok", text: `Test sent to ${testTo.trim() || "your inbox"} as ${sample.label}. It can take a minute to arrive.` });
+    } catch (e) {
+      setTest({ tone: "err", text: e instanceof Error ? e.message : String(e) });
+    }
+  };
   const [confirmDelete, setConfirmDelete] = useState("");
   const [pick, setPick] = useState("");
   const customValues = settings?.customValues ?? [];
   const warnings = useMemo(() => (form ? templateWarnings(plain(form), "email" in rendered ? rendered.email : null, customValues) : []),
     [form, rendered, customValues]);
   // Placeholder buttons insert into the field used last, at its caret.
-  const [lastField, setLastField] = useState<InsertField>("tpl-body");
+  const [lastFieldRaw, setLastField] = useState<InsertField>("tpl-body");
+  // The builder's blocks have their own merge-tag menus, so here the bar fills the subject or preview text.
+  const lastField: InsertField = form?.blocks && lastFieldRaw === "tpl-body" ? "tpl-subject" : lastFieldRaw;
   const insert = (token: string) => {
     const el = document.getElementById(lastField) as HTMLInputElement | HTMLTextAreaElement | null;
     if (!el || !form) return;
@@ -828,7 +896,8 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
           {/* Choosing only picks (arrow keys change a select); "Use sample" fills the New template form. Nothing is saved until Save. */}
           <select id="tpl-sample" value={pick} className={field} onChange={(e) => setPick(e.target.value)}>
             <option value="">Start from a sample…</option>
-            <optgroup label="HTML designs">{SAMPLE_TEMPLATES.filter((t) => t.format === "html").map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
+            <optgroup label="Visual builder">{SAMPLE_TEMPLATES.filter((t) => t.blocks).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
+            <optgroup label="HTML designs">{SAMPLE_TEMPLATES.filter((t) => t.format === "html" && !t.blocks).map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
             <optgroup label="Plain text">{SAMPLE_TEMPLATES.filter((t) => t.format !== "html").map((t) => <option key={t.id} value={t.id}>{t.name}</option>)}</optgroup>
           </select>
           <Button size="sm" variant="outline" disabled={!pick} onClick={() => {
@@ -837,6 +906,10 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
             setErrors([]); setForm({ ...s, id: "", isNew: true, builtIn: false }); setPick("");
             requestAnimationFrame(() => document.getElementById("tpl-name")?.focus());
           }}>Use sample</Button>
+          <Button size="sm" onClick={() => { const blocks = starterBlocks(); setErrors([]);
+            setForm({ id: "", name: "", kind: "first", subject: "{listing_subject}", format: "html", body: blocksToHtml(blocks), blocks, cta: "correction", ctaLabel: "", isNew: true, builtIn: false });
+            requestAnimationFrame(() => document.getElementById("tpl-name")?.focus()); }}>
+            <LayoutTemplate className="w-4 h-4" /> Design email</Button>
           <Button size="sm" variant="outline" onClick={() => { setErrors([]); setForm({ id: "", name: "", kind: "first", subject: "", body: "{greeting}\n\n", cta: "correction", ctaLabel: "", isNew: true, builtIn: false }); }}>
             <Plus className="w-4 h-4" /> New template</Button>
         </span>
@@ -858,6 +931,8 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
       </ul>
 
       {form && (
+      // Editor and live preview side by side on wide screens, like a desktop email builder.
+      <div className="2xl:grid 2xl:grid-cols-2 2xl:gap-4 2xl:items-start">
         <form className="grid gap-2 sm:grid-cols-2 border-t border-border pt-3" onSubmit={(e) => { e.preventDefault(); save(); }}>
           <div><label htmlFor="tpl-name" className="block text-xs font-semibold text-muted-foreground mb-1">Template name</label>
             <input id="tpl-name" required value={form.name} onChange={set("name")} aria-invalid={errors.includes("Name is empty") || undefined}
@@ -875,13 +950,28 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
               aria-describedby="tpl-preheader-help" className={`${field} w-full`} />
             <p id="tpl-preheader-help" className="text-xs text-muted-foreground mt-1">Shown in the inbox after the subject. 40–90 characters works best. Empty: inboxes show the first line instead.</p></div>
           <div><label htmlFor="tpl-format" className="block text-xs font-semibold text-muted-foreground mb-1">Format</label>
-            <select id="tpl-format" value={form.format === "html" ? "html" : "text"} className={`${field} w-full`}
-              onChange={(e) => { const html = e.target.value === "html"; setForm((f) => f && (html === (f.format === "html") ? f
-                : { ...f, format: html ? "html" : "text", body: html ? textToHtml(f.body) : htmlToText(f.body) })); }}>
+            <select id="tpl-format" value={form.blocks ? "builder" : form.format === "html" ? "html" : "text"} className={`${field} w-full`}
+              onChange={(e) => { const to = e.target.value; setForm((f) => {
+                if (!f) return f;
+                const from = f.blocks ? "builder" : f.format === "html" ? "html" : "text";
+                if (to === from) return f;
+                const { blocks: _drop, ...rest } = f;
+                if (to === "builder") {
+                  const blocks = blocksFromText(f.format === "html" ? htmlToText(f.body) : f.body);
+                  return { ...rest, format: "html", blocks, body: blocksToHtml(blocks) };
+                }
+                // Leaving the builder keeps its compiled HTML (code editor) or its words (plain text).
+                if (to === "html") return { ...rest, format: "html", body: from === "text" ? textToHtml(f.body) : f.body };
+                return { ...rest, format: "text", body: htmlToText(f.body) };
+              }); }}>
+              <option value="builder">Visual builder (drag and drop)</option>
               <option value="text">Plain text</option>
               <option value="html">HTML (code editor)</option>
             </select></div>
-          <div className="sm:col-span-2" onFocus={() => setLastField("tpl-body")}>{form.format === "html" ? (<>
+          <div className="sm:col-span-2 min-w-0" onFocus={() => setLastField("tpl-body")}>{form.blocks ? (<>
+            <span className="block text-xs font-semibold text-muted-foreground mb-1">Email content</span>
+            <EmailBuilder blocks={form.blocks} mergeTags={[...PLACEHOLDERS, ...customValues.map((v) => `custom.${v.key}`)]}
+              onChange={(blocks) => setForm((f) => f && { ...f, blocks, body: blocksToHtml(blocks) })} /></>) : form.format === "html" ? (<>
             <label htmlFor="tpl-body" className="block text-xs font-semibold text-muted-foreground mb-1">Template body (HTML)</label>
             <CodeEditor id="tpl-body" value={form.body} onChange={set("body")} describedBy="tpl-help" /></>) : (<>
             <label htmlFor="tpl-body" className="block text-xs font-semibold text-muted-foreground mb-1">Template body (blank line = new paragraph)</label>
@@ -900,7 +990,8 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
           <div><label htmlFor="tpl-cta-label" className="block text-xs font-semibold text-muted-foreground mb-1">Button label (optional)</label>
             <input id="tpl-cta-label" value={form.ctaLabel} onChange={set("ctaLabel")} disabled={form.cta === "none"} placeholder="Automatic" className={`${field} w-full`} /></div>
           <p id="tpl-help" className="sm:col-span-2 text-xs text-muted-foreground">
-            {form.format === "html" ? "In HTML, {programs} becomes a list and values are escaped. Scripts and event handlers are removed."
+            {form.blocks ? "Each block's menu inserts merge tags; the buttons above fill the subject and preview text."
+              : form.format === "html" ? "In HTML, {programs} becomes a list and values are escaped. Scripts and event handlers are removed."
               : <>{"{programs}"} and {"{listing_paragraph}"} go on a line of their own.</>}{" "}
             The sign-off, your mailing address and the unsubscribe link are always added.
           </p>
@@ -910,10 +1001,8 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
             <Button type="button" size="sm" variant="outline" onClick={() => setForm(null)}>Cancel</Button>
           </div>
         </form>
-      )}
 
-      {form && (
-        <section aria-label="Template preview" className="border-t border-border pt-3 space-y-2">
+        <section aria-label="Template preview" className="border-t border-border pt-3 space-y-2 2xl:sticky 2xl:top-4">
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="font-semibold text-foreground text-sm">Preview</h3>
             <label htmlFor="tpl-preview-as" className="text-xs text-muted-foreground ml-2">as</label>
@@ -951,6 +1040,16 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
               )}
             </>
           )}
+          <form aria-label="Send a test email" className="flex flex-wrap items-end gap-2 rounded-lg border border-border p-3"
+            onSubmit={(e) => { e.preventDefault(); sendTest(); }}>
+            <div className="min-w-[220px] flex-1"><label htmlFor="tpl-test-to" className="block text-xs font-semibold text-muted-foreground mb-1">Send a test to</label>
+              <input id="tpl-test-to" type="text" inputMode="email" autoComplete="email" value={testTo} onChange={(e) => setTestTo(e.target.value)}
+                placeholder="Your email (blank = the account you're signed in with)" aria-describedby="tpl-test-help" className={`${field} w-full`} /></div>
+            <Button type="submit" size="sm" variant="outline" disabled={test.busy || "error" in rendered}>
+              {test.busy ? <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" /> : <Send className="w-4 h-4" aria-hidden="true" />} Send test</Button>
+            <p id="tpl-test-help" className="basis-full text-xs text-muted-foreground">Up to 5 addresses, separated by commas. Sent exactly as previewed, with "[Test]" before the subject. Doesn't count toward the daily limit, and its links never unsubscribe or count clicks for a real contact.</p>
+            {test.text && <p role={test.tone === "err" ? "alert" : "status"} className={`basis-full text-sm ${test.tone === "err" ? "text-destructive" : "text-emerald-800"}`}>{test.text}</p>}
+          </form>
           <section aria-label="Suggestions" className="rounded-lg border border-border p-3">
             <h4 className="text-sm font-semibold text-foreground">Suggestions <span className="font-normal text-muted-foreground">(these never block saving)</span></h4>
             {warnings.length > 0 && <ul className="mt-1 list-disc pl-5 text-sm text-amber-900">{warnings.map((w) => <li key={w}>{w}</li>)}</ul>}
@@ -958,6 +1057,7 @@ function TemplatesPanel({ templates, busy, run, rows, settings }: {
               : !warnings.length && <p className="mt-1 text-sm text-muted-foreground">No suggestions for this contact.</p>}
           </section>
         </section>
+      </div>
       )}
     </section>
   );
@@ -974,6 +1074,7 @@ const BUILT_IN_VALUES: Record<(typeof PLACEHOLDERS)[number], [string, string]> =
   listing_line: ["One sentence on what we list", "We list 7 programs in Kansas"],
   listing_paragraph: ["The standard intro, adapted to who they are (on its own line)", "Electrifying the US is a free guide…"],
   listing_subject: ["The standard subject line, adapted to who they are", "Is Evergy's EV program missing from our Kansas listings?"],
+  news: ["Latest articles from our News page, linked (on its own line). You pick them per batch; 2 newest by default", "• Ohio adds a $2,500 EV rebate"],
 };
 
 function CustomValuesPanel({ initial, templates, busy, run }: {
