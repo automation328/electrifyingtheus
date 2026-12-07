@@ -24,7 +24,7 @@ export type BlockType = EmailBlock["type"];
 export const BLOCK_TYPES: BlockType[] = ["heading", "text", "button", "image", "divider", "spacer", "listing", "news"];
 
 const INK = "#16202c";
-const BLUE = "#0b5fd4";
+const BLUE = "#0d4ab2";
 const LINE = "#e3e9f0";
 const COLOR = /^#[0-9a-f]{6}$/i;
 const ALIGNS: Align[] = ["left", "center", "right"];

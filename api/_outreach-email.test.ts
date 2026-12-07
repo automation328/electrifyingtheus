@@ -91,6 +91,17 @@ describe("renderOutreachEmail", () => {
     expect(unsubscribeUrl(c)).toBe(`https://electrifyingtheus.com/unsubscribe?t=${"a".repeat(36)}`);
   });
 
+  it("wraps every email in the newsletter frame: banner, about paragraph, gray footer with unsubscribe", () => {
+    const e = renderOutreachEmail(contact(), 1, utilityFacts, settings);
+    expect(e.html).toContain('src="https://electrifyingtheus.com/email-banner.jpg"');
+    expect(e.html).toContain("brand-agnostic partnership");
+    expect(e.html).toContain("Learn more at");
+    expect(e.html).toContain(unsubscribeUrl(contact()).replace(/&/g, "&amp;"));
+    expect(e.html).toContain('href="https://www.instagram.com/electrifyingtheus_/"');
+    expect(e.html).toContain('src="https://electrifyingtheus.com/email-icons/instagram.png"');
+    expect(e.html).toContain('href="https://www.tiktok.com/@electrifyingtheus_"');
+  });
+
   it("refuses to render without a mailing address", () => {
     expect(() => renderOutreachEmail(contact(), 1, utilityFacts, { ...settings, mailingAddress: "  " })).toThrow(/mailing address/i);
   });

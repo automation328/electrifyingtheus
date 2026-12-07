@@ -12,8 +12,18 @@ export type { OutreachTemplate, CustomValue, NewsItem };
 
 export const SITE = "https://electrifyingtheus.com";
 
-// Same palette as api/_approval-email.ts, so our emails look like one organisation.
-const BRAND = { blue: "#0b5fd4", ink: "#16202c", muted: "#5b6b7c", line: "#e3e9f0", bg: "#eef2f7" };
+// The look of the organisation's GoHighLevel newsletters: banner, white 600px card, blue buttons, teal rule, gray footer.
+const BRAND = { blue: "#0d4ab2", ink: "#222222", muted: "#5b6b7c", line: "#eaeaea", bg: "#fafafa", teal: "#007c89", foot: "#f3f3f3" };
+const FONT = "Arial,Helvetica,sans-serif";
+const BANNER = `${SITE}/email-banner.jpg`;
+const ABOUT = "Electrifying The US is a groundbreaking, national brand-agnostic partnership/initiative transforming how Americans understand and embrace multimodal Zero-Emission Mobility and Clean Energy. We unite utilities, automakers, community organizations, labor unions, consumers and more in a shared mission. Our members and partners are dedicated to advancing transportation electrification and clean energy across the country.";
+const TAGLINE = "Charging the nation toward a sustainable future through clean energy and multimodal transportation electrification.";
+/** "Follow us" links; an entry shows only once it has a URL. Icons are PNGs in public/email-icons/<name>.png (add the file with the URL). */
+const SOCIAL: { name: string; url: string }[] = [
+  { name: "website", url: "https://electrifyingtheus.com/" },
+  { name: "facebook", url: "https://www.facebook.com/people/Electrifying-The-US/61590278580953/" }, { name: "instagram", url: "https://www.instagram.com/electrifyingtheus_/" }, { name: "linkedin", url: "https://www.linkedin.com/company/electrifyingtheus/" },
+  { name: "tiktok", url: "https://www.tiktok.com/@electrifyingtheus_" }, { name: "youtube", url: "https://www.youtube.com/@ElectrifyingTheUS" },
+];
 
 const esc = (v: unknown) =>
   String(v ?? "")
@@ -356,20 +366,35 @@ export function renderOutreachEmail(
   const button = t.cta === "none" ? "" : `
    <p style="margin:8px 0 24px">
     <a href="${esc(ctaUrl)}" style="display:inline-block;background:${BRAND.blue};color:#fff;text-decoration:none;
-     font-weight:600;padding:12px 22px;border-radius:10px">${esc(label)}</a>${t.cta === "correction" && t.kind === "first" ? `
+     font-weight:700;padding:12px 24px;border-radius:4px">${esc(label)}</a>${t.cta === "correction" && t.kind === "first" ? `
     &nbsp; <a href="${esc(listingUrl(c))}" style="color:${BRAND.blue}">See the listing</a>` : ""}</p>`;
   // Preview text: hidden, then padded with invisible characters so inboxes don't pull body text in after it.
   const pre = preheader ? `
  <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;font-size:1px;line-height:1px;color:${BRAND.bg}">${esc(preheader)}${"&#847;&zwnj;&nbsp;".repeat(40)}</div>` : "";
-  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head><body style="margin:0;padding:24px;background:${BRAND.bg};
- font:16px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:${BRAND.ink}">${pre}
- <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;margin:0 auto;
-  background:#fff;border:1px solid ${BRAND.line};border-radius:14px">
-  <tr><td style="padding:32px">
+  const social = SOCIAL.filter((x) => x.url);
+  const follow = social.length ? `
+   <p style="margin:24px 0 10px;font-size:16px;font-weight:700;letter-spacing:.5px">FOLLOW US</p>
+   <p style="margin:0 0 24px">${social.map((x) => `<a href="${esc(x.url)}" style="display:inline-block;margin:0 6px"><img src="${SITE}/email-icons/${x.name}.png" alt="${x.name}" width="25" height="25" style="border:0"></a>`).join("")}</p>` : "";
+  const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(subject)}</title></head><body style="margin:0;padding:24px 0;background:${BRAND.bg};
+ font:15px/1.6 ${FONT};color:${BRAND.ink}">${pre}
+ <table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:600px;margin:0 auto;background:#fff">
+  <tr><td style="padding:18px 18px 0">
+   <a href="${SITE}/?${utm(c)}"><img src="${BANNER}" alt="Electrifying The US" width="564" style="display:block;width:100%;max-width:564px;height:auto;border:0;border-radius:12px"></a>
+   <div style="border-top:2px solid ${BRAND.teal};margin:10px 0 0"></div>
+  </td></tr>
+  <tr><td style="padding:24px 18px 8px">
    ${t.format === "html" ? bodyHtml : blocks.map((b) => (b[0] === NEWS_MARK ? newsHtml(news) : b.map(p).join("\n   "))).join("\n   ")}${button}
-   <p style="margin:0 0 24px;color:${BRAND.muted}">— ${esc(s.senderName)}</p>
-   <p style="margin:0;font-size:13px;color:${BRAND.muted}">${esc(s.senderName)} · ${esc(address)}<br>
-    Don't want these emails? <a href="${esc(unsub)}" style="color:${BRAND.muted}">Unsubscribe</a></p>
+   <p style="margin:0 0 8px;color:${BRAND.muted}">— ${esc(s.senderName)}</p>
+  </td></tr>
+  <tr><td style="padding:0 18px;text-align:center">
+   <div style="border-top:2px solid ${BRAND.teal};margin:16px 0 20px"></div>
+   <p style="margin:0;font-size:12px;line-height:1.5;font-style:italic;text-align:justify">${esc(ABOUT)}</p>${follow || "<p style=\"margin:0 0 20px\"></p>"}
+  </td></tr>
+  <tr><td style="padding:16px 18px;background:${BRAND.foot};text-align:center;font-size:12px;line-height:1.6;color:${BRAND.muted}">
+   <p style="margin:0 0 10px">${esc(TAGLINE)}</p>
+   <p style="margin:0 0 10px;font-weight:700;color:${BRAND.ink}">Learn more at <a href="${SITE}/?${utm(c)}" style="color:${BRAND.ink}">ElectrifyingTheUS.com</a></p>
+   <p style="margin:0">${esc(s.senderName)} · ${esc(address)}<br>
+    Don't want these emails? <a href="${esc(unsub)}" style="color:${BRAND.teal}">Unsubscribe</a></p>
   </td></tr>
  </table>
 </body></html>`;
