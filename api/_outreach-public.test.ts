@@ -50,14 +50,14 @@ describe("unsubscribeByToken", () => {
 
   it("does nothing for an unknown token, without throwing", async () => {
     const { db, writes } = fakeDb([]);
-    await expect(unsubscribeByToken(db, TOKEN)).resolves.toBe(false);
+    await expect(unsubscribeByToken(db, TOKEN)).resolves.toBe(null);
     expect(writes).toEqual([]);
   });
 
   it("is safe to repeat", async () => {
     const { db } = fakeDb([{ id: "c1", email: "a@x.org", unsub_token: TOKEN, status: "emailed" }]);
     await unsubscribeByToken(db, TOKEN);
-    await expect(unsubscribeByToken(db, TOKEN)).resolves.toBe(true);
+    await expect(unsubscribeByToken(db, TOKEN)).resolves.toMatch(/@/);
   });
 });
 

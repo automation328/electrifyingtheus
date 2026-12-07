@@ -36,7 +36,7 @@ const newId = () => Math.random().toString(36).slice(2, 10);
 export function newEmailBlock(type: BlockType): EmailBlock {
   const id = newId();
   switch (type) {
-    case "heading": return { id, type, text: "EV incentives in {state}", size: "large", align: "left", color: INK };
+    case "heading": return { id, type, text: "EV incentives in {state}", size: "large", align: "center", color: INK };
     case "text": return { id, type, text: "{greeting}\n\nWrite your message here.", align: "left" };
     case "button": return { id, type, label: "See the listing", url: "https://electrifyingtheus.com/rebates-incentives", align: "left", color: BLUE };
     case "image": return { id, type, src: "", alt: "", width: 496, url: "", align: "center" };
@@ -92,7 +92,7 @@ function blockHtml(b: EmailBlock): string {
     case "spacer": { const h = clamp(b.height, 4, 120, 24); return `<div style="height:${h}px;line-height:${h}px;font-size:1px">&nbsp;</div>`; }
     case "listing": return `{${b.which}}`;
     // The articles are picked per batch and filled in when the email is sent.
-    case "news": return `${b.heading.trim() ? `<h2 style="margin:8px 0 10px;font-size:18px;line-height:1.3;color:${INK}">${inlineText(b.heading)}</h2>\n` : ""}{news}`;
+    case "news": return `${b.heading.trim() ? `<h2 style="margin:8px 0 16px;font-size:20px;line-height:1.3;color:${INK};text-align:center">${inlineText(b.heading)}</h2>\n` : ""}{news}`;
   }
 }
 

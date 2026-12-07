@@ -1,5 +1,7 @@
 // Every outreach contact we save (scraped, imported or added by hand) is also
-// upserted into GoHighLevel, so the CRM holds everyone we might email.
+// upserted into GoHighLevel, so the CRM holds everyone we might email, and is
+// pushed again whenever it changes (edit, approve, send, reply, click, bounce,
+// unsubscribe, correction), so GHL tags show how far each contact has got.
 //
 // Best-effort: the contact is already in outreach_contacts by the time this runs,
 // so a GHL failure is counted and logged, never turned into a failed import.
@@ -16,7 +18,9 @@ const GHL_VERSION = "2021-07-28";
 const BATCH = 4;
 const BATCH_MIN_MS = 1000;
 
-export type GhlPush = (rows: ContactInput[]) => Promise<{ synced: number; failed: number }>;
+/** A contact as saved, or a stored row with its outreach progress. */
+export type GhlContact = ContactInput & { status?: string; step?: number; clicked_at?: string | null };
+export type GhlPush = (rows: GhlContact[]) => Promise<{ synced: number; failed: number }>;
 
 /** The GHL upsert body for one outreach contact. Empty values are left out so they never blank GHL data. */
 export function ghlContactBody(c: ContactInput, locationId: string): Record<string, unknown> {
@@ -28,7 +32,33 @@ export function ghlContactBody(c: ContactInput, locationId: string): Record<stri
   return out;
 }
 
-export const ghlTagsFor = (c: ContactInput) => ["outreach", `outreach-${c.org_kind.replace(/_/g, "-")}`];
+/**
+ * Tags only ever get added (GHL keeps old ones), so they read as milestones a GHL workflow can trigger on:
+ * outreach-approved, outreach-email-1 (…2, 3), outreach-clicked, outreach-replied, outreach-corrected,
+ * outreach-unsubscribed, outreach-bounced, outreach-rejected. "emailed" is covered by the email-N tags.
+ */
+export function ghlTagsFor(c: GhlContact): string[] {
+  const tags = ["outreach", `outreach-${c.org_kind.replace(/_/g, "-")}`];
+  if (c.status && c.status !== "new" && c.status !== "emailed") tags.push(`outreach-${c.status}`);
+  for (let n = 1; n <= (c.step ?? 0); n++) tags.push(`outreach-email-${n}`);
+  if (c.clicked_at) tags.push("outreach-clicked");
+  return tags;
+}
+
+/** Adds tags to the GHL contact with this email (creating it if missing). For callers that only know the address. */
+export async function ghlTagEmail(apiKey: string | undefined, locationId: string | undefined, email: string, tags: string[]): Promise<void> {
+  if (!apiKey || !locationId) return;
+  const headers = { Authorization: `Bearer ${apiKey}`, Version: GHL_VERSION, "Content-Type": "application/json", Accept: "application/json" };
+  try {
+    const r = await fetch(`${GHL_BASE}/contacts/upsert`, { method: "POST", headers, body: JSON.stringify({ locationId, email }) });
+    const j = (await r.json().catch(() => ({}))) as { contact?: { id?: string } };
+    if (!r.ok || !j.contact?.id) { console.error("[outreach] GHL upsert failed", r.status, email); return; }
+    const t = await fetch(`${GHL_BASE}/contacts/${j.contact.id}/tags`, { method: "POST", headers, body: JSON.stringify({ tags }) });
+    if (!t.ok) console.error("[outreach] GHL tags failed", t.status, email);
+  } catch (e) {
+    console.error("[outreach] GHL tag failed", e);
+  }
+}
 
 /** Null when GHL isn't configured: callers then skip the sync. */
 export function ghlPushFor(apiKey: string | undefined, locationId: string | undefined, sleep: (ms: number) => Promise<void>): GhlPush | null {
@@ -39,7 +69,7 @@ export function ghlPushFor(apiKey: string | undefined, locationId: string | unde
       headers: { Authorization: `Bearer ${apiKey}`, Version: GHL_VERSION, "Content-Type": "application/json", Accept: "application/json" },
     });
 
-  const one = async (c: ContactInput, cf: ReturnType<typeof buildCustomFields>): Promise<boolean> => {
+  const one = async (c: GhlContact, cf: ReturnType<typeof buildCustomFields>): Promise<boolean> => {
     const body = ghlContactBody(c, locationId);
     if (cf.length) body.customFields = cf;
     const r = await ghl("/contacts/upsert", { method: "POST", body: JSON.stringify(body) });

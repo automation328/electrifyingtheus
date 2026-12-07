@@ -20,7 +20,7 @@ import { normalizeEmail, planBatch, sendBatch, startOfDayNY } from "./_outreach.
 import { renderOutreachEmail, mergeTemplates, templateErrors, templatesFrom, defaultTemplateFor, customValuesFrom, cleanNews } from "./_outreach-email.js";
 import { searchContacts, findInboxes, SEARCH_SOURCES, type SearchSource } from "./_outreach-search.js";
 import { SOURCES, dedupeInputs, extractProgramContact, parseCleanCities } from "./_outreach-sources.js";
-import type { GhlPush } from "./_outreach-ghl.js";
+import type { GhlContact, GhlPush } from "./_outreach-ghl.js";
 import type { ContactInput, ContactRow, ListingFacts, OrgKind, OutreachSettings, RenderedEmail } from "./_outreach-types.js";
 
 export type { ContactRow };
@@ -100,7 +100,7 @@ const phoneOf = (v: unknown): string | null | "invalid" => {
   return /^\+?[\d\s().-]{7,25}(\s*(x|ext\.?)\s*\d{1,6})?$/i.test(p) && (p.match(/\d/g) ?? []).length >= 7 ? p : "invalid";
 };
 // Every saved contact also goes to GHL; best-effort, so a CRM outage never fails a save.
-async function toGhl(d: OutreachDeps, rows: ContactInput[]): Promise<{ synced: number; failed: number } | null> {
+async function toGhl(d: OutreachDeps, rows: GhlContact[]): Promise<{ synced: number; failed: number } | null> {
   if (!d.ghlPush || !rows.length) return null;
   try { return await d.ghlPush(rows); } catch (e) { console.error("[outreach] GHL sync failed", e); return { synced: 0, failed: rows.length }; }
 }
@@ -160,6 +160,8 @@ function cleanInput(v: unknown, lenient = false): ContactInput | string {
 export async function handleOutreach(b: Record<string, unknown>, role: string, actor: string, d: OutreachDeps): Promise<OutreachResult> {
   if (role !== "admin" && role !== "editor") return bad(403, "forbidden", "Only editors and admins can use Outreach.");
   const { store } = d;
+  // After a status change: push the stored rows again so their GHL tags catch up (best-effort, like toGhl).
+  const syncIds = async (ids: string[]) => { if (d.ghlPush && ids.length) await toGhl(d, await store.byIds(ids)); };
   const action = String(b.action ?? "list");
 
   if (action === "list") {
@@ -185,6 +187,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
         const at = clicks[r.id];
         if (at && !r.clicked_at) { r.clicked_at = at; await store.setClicked(r.id, at); }
       }
+      await toGhl(d, rows.filter((r) => unclicked.includes(r.id) && r.clicked_at));
     }
     // Clicks are only known after the fill above, so "clicked" is decided here (the query only narrows it).
     if (clicked) rows = rows.filter((r) => (clicked === "yes") === !!r.clicked_at);
@@ -259,6 +262,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     if (!id || !Object.keys(patch).length) return bad(400, "nothing_to_update");
     const row = await store.updateContact(id, patch);
     if (!row) return bad(404, "not_found");
+    await toGhl(d, [row]);
     return ok({ row }, { target: row.email, summary: `updated ${Object.keys(patch).join(", ")}` });
   }
 
@@ -273,8 +277,10 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     if (!emails.length) return bad(400, "no_emails");
     const rows = await store.byEmails(emails);
     const found = new Set(rows.map((r) => normalizeEmail(r.email)));
-    let marked = 0;
-    for (const r of rows) if (r.status === "emailed") { await store.updateContact(r.id, { status: "replied" }); marked++; }
+    const replied: string[] = [];
+    for (const r of rows) if (r.status === "emailed") { await store.updateContact(r.id, { status: "replied" }); replied.push(r.id); }
+    const marked = replied.length;
+    await syncIds(replied);
     return ok({ marked, skipped: rows.length - marked, notFound: emails.filter((e) => !found.has(e)) },
       { target: `${emails.length} addresses`, summary: `marked ${marked} replied` });
   }
@@ -283,6 +289,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     const ids = (Array.isArray(b.ids) ? b.ids : []).map((x) => str(x, 60)).filter(Boolean).slice(0, 200);
     if (!ids.length) return bad(400, "no_contacts");
     const approved = await store.approve(ids);
+    if (approved) await syncIds(ids);
     return ok({ approved }, { target: `${ids.length} contacts`, summary: `approved ${approved}` });
   }
 
@@ -290,6 +297,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     const email = normalizeEmail(str(b.email, 160));
     if (!EMAIL.test(email)) return bad(400, "invalid_email");
     await store.suppress(email, "manual");
+    await toGhl(d, await store.byEmails([email]));
     return ok({ ok: true }, { target: email, summary: "suppressed" });
   }
 
@@ -430,6 +438,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
         sleep: d.sleep,
       },
     });
+    await syncIds(plan.send.map((c) => c.id));
     return ok({ ...r, excluded: plan.excluded }, { target: `step ${step}`, summary: `sent ${r.sent}, failed ${r.failed.length}` });
   }
 
@@ -470,6 +479,7 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     const days = Math.min(Math.max(Number(b.sinceDays ?? 14) || 14, 1), 60);
     const sends = await store.recentSends(new Date(d.now().getTime() - days * 86_400_000));
     let bounced = 0, complained = 0, unknown = 0;
+    const hit: string[] = [];
     for (const [i, s] of sends.entries()) {
       if (i) await d.sleep(600); // Resend allows ~2 requests/second; a 429 would hide a bounce.
       const ev = (await d.resendGet(s.resend_id).catch(() => ({} as { last_event?: string }))).last_event;
@@ -478,8 +488,10 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
       await store.suppress(normalizeEmail(s.email), ev === "bounced" ? "bounced" : "complaint");
       await store.updateContact(s.contact_id, { status: "bounced" });
       await store.markSend(s.id, ev);
+      hit.push(s.contact_id);
       if (ev === "bounced") bounced++; else complained++;
     }
+    await syncIds(hit);
     return ok({ checked: sends.length, bounced, complained, unknown }, bounced || complained ? { target: "deliveries", summary: `bounced ${bounced}, complained ${complained}` } : undefined);
   }
 

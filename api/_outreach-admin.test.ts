@@ -25,7 +25,7 @@ function memoryStore(rows: ContactRow[], opts: { suppressed?: string[]; sentToda
     suppress: async (e) => { suppressed.add(e); },
     sentSince: async () => opts.sentToday ?? 0,
     logSend: async (r) => { sends.push(r); },
-    advance: async () => {},
+    advance: async (id, step, at) => { const r = rows.find((x) => x.id === id); if (r) Object.assign(r, { step, status: "emailed", last_sent_at: at.toISOString() }); },
     settings: async () => ({ dailyCap: 30, mailingAddress: opts.address ?? "1 Main St, Atlanta, GA", senderName: "ETU", replyTo: "r@x.org", templates: opts.templates ?? [] }),
     clicks: async () => ({}),
     setClicked: async () => {},
@@ -213,6 +213,22 @@ describe("op outreach", () => {
       expect(r2.status).toBe(200);
       expect(r2.body).toMatchObject({ ghl: { synced: 0, failed: 1 } });
     });
+  });
+
+  it("pushes contacts to GHL again after approve, send, edit and mark-replied, so their tags catch up", async () => {
+    const rs = [row({ status: "new", email: "a@x.org" })];
+    const { store } = memoryStore(rs);
+    const ghlPush = vi.fn(async (r: ContactInput[]) => ({ synced: r.length, failed: 0 }));
+    const pushed = () => ghlPush.mock.calls.at(-1)![0] as (ContactInput & { status?: string; step?: number })[];
+    await handleOutreach({ action: "approve", ids: [rs[0].id] }, "editor", "e@x.org", deps(store, { ghlPush }));
+    expect(pushed()[0]).toMatchObject({ email: "a@x.org", status: "approved" });
+    await handleOutreach({ action: "send", ids: [rs[0].id], step: 1, facts: factsFor(rs) }, "editor", "e@x.org", deps(store, { ghlPush }));
+    expect(pushed()[0]).toMatchObject({ status: "emailed", step: 1 });
+    await handleOutreach({ action: "update", id: rs[0].id, patch: { state: "TN" } }, "editor", "e@x.org", deps(store, { ghlPush }));
+    expect(pushed()[0]).toMatchObject({ state: "TN" });
+    await handleOutreach({ action: "mark-replied", text: "From: a@x.org" }, "editor", "e@x.org", deps(store, { ghlPush }));
+    expect(pushed()[0]).toMatchObject({ status: "replied" });
+    expect(ghlPush).toHaveBeenCalledTimes(4);
   });
 
   it("won't set unsubscribed or bounced through update", async () => {

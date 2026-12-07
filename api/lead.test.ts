@@ -138,7 +138,7 @@ describe("outreach unsubscribe", () => {
 
   it("answers the same whether or not the token matched", async () => {
     const mod = await import("./_outreach-public");
-    vi.mocked(mod.unsubscribeByToken).mockResolvedValueOnce(false);
+    vi.mocked(mod.unsubscribeByToken).mockResolvedValueOnce(null);
     const r = await send({ formType: "outreach-unsubscribe", token });
     expect(r).toMatchObject({ code: 200, body: { ok: true } });
   });

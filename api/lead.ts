@@ -28,6 +28,7 @@ import { buildCustomFields, customFieldIds } from "./_ghl-fields.js";
 import { createClient } from "@supabase/supabase-js";
 import { adminSupabase } from "./_admin-auth.js";
 import { isUnsubToken, markCorrected, unsubscribeByToken } from "./_outreach-public.js";
+import { ghlTagEmail } from "./_outreach-ghl.js";
 
 /** The only extra keys allowed into a GoHighLevel note beyond the fields this
  *  handler names explicitly. Anything else a client sends is dropped rather
@@ -249,7 +250,9 @@ export default async function handler(req: any, res: any) {
     const db = adminSupabase();
     if (!db) { console.error("[outreach] unsubscribe received but SUPABASE_SERVICE_ROLE_KEY is not set"); res.status(500).json({ error: "Try again shortly." }); return; }
     try {
-      await unsubscribeByToken(db, token);
+      const email = await unsubscribeByToken(db, token);
+      // Tag the GHL contact too, so GHL workflows (and its own newsletters) can respect the opt-out.
+      if (email) await ghlTagEmail(process.env.GHL_API_KEY, process.env.GHL_LOCATION_ID, email, ["outreach-unsubscribed"]);
     } catch (e) {
       console.error("[outreach] unsubscribe failed:", e);
       res.status(500).json({ error: "Try again shortly." });
@@ -380,7 +383,7 @@ export default async function handler(req: any, res: any) {
     // Outreach reply: move the contact we emailed to "corrected" (only if it's their own email).
     if (formType === "listing-correction") {
       const db = adminSupabase();
-      if (db) await markCorrected(db, (rest as Record<string, unknown>).outreachContact, email);
+      if (db && await markCorrected(db, (rest as Record<string, unknown>).outreachContact, email) && contactId) await addTags(contactId, ["outreach-corrected"]);
     }
 
     // Best-effort note with details GHL standard fields don't capture.

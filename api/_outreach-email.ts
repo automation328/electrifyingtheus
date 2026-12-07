@@ -82,7 +82,7 @@ const greeting = (c: OutreachContact) =>
 
 /** The newsletter-style first email: their listing, then the latest articles. Built in the visual builder. */
 export const NEWSLETTER_BLOCKS: EmailBlock[] = [
-  { id: "nlhead", type: "heading", text: "EV incentives in {state}", size: "large", align: "left", color: BRAND.ink },
+  { id: "nlhead", type: "heading", text: "EV incentives in {state}", size: "large", align: "center", color: BRAND.ink },
   { id: "nlhi", type: "text", text: "{greeting}", align: "left" },
   { id: "nllist", type: "listing", which: "listing_paragraph" },
   { id: "nlline", type: "divider", color: BRAND.line },
@@ -130,11 +130,17 @@ export function cleanNews(v: unknown): NewsItem[] {
 const newsText = (news: NewsItem[]) => news.map((n) => [`• ${n.title}`, ...(n.summary ? [n.summary] : []), newsUrl(n.slug)].join("\n")).join("\n\n");
 // shortcut: built-in posts use hashed /assets/ paths, so an image changed in a later deploy breaks it in emails already sent; host article images in Media if that matters.
 const absImage = (src: string) => (src.startsWith("/") ? `${SITE}${src}` : src);
-// Each article: its picture (when it has one), then the linked title and summary, like the newsletter's past-webinar cards.
-const newsHtml = (news: NewsItem[]) => news.map((n) => `<div class="news-item" style="margin:0 0 22px">${n.image ? `
- <a href="${esc(newsUrl(n.slug))}"><img src="${esc(absImage(n.image))}" alt="${esc(n.title)}" width="564" style="display:block;width:100%;max-width:564px;height:auto;border:0;border-radius:8px;margin:0 0 10px"></a>` : ""}
- <a href="${esc(newsUrl(n.slug))}" style="color:${BRAND.blue};font-weight:700;font-size:16px">${esc(n.title)}</a>${n.summary ? `<br><span style="color:${BRAND.muted};font-size:14px">${esc(n.summary)}</span>` : ""}
-</div>`).join("\n");
+// Each article (team review, 2026-12-08): centered linked title, its picture, the summary in body text,
+// a "Read more" button (every mention of our work gets a call to action), and a rule between articles.
+const newsHtml = (news: NewsItem[]) => news.map((n) => {
+  const url = esc(newsUrl(n.slug));
+  return `<div class="news-item" style="margin:0 0 8px">
+ <p style="margin:0 0 10px;text-align:center"><a href="${url}" style="color:${BRAND.blue};font-weight:700;font-size:17px">${esc(n.title)}</a></p>${n.image ? `
+ <a href="${url}"><img src="${esc(absImage(n.image))}" alt="${esc(n.title)}" width="564" style="display:block;width:100%;max-width:564px;height:auto;border:0;border-radius:8px;margin:0 0 12px"></a>` : ""}${n.summary ? `
+ <p style="margin:0 0 14px">${esc(n.summary)}</p>` : ""}
+ <p style="margin:0 0 16px;text-align:center"><a href="${url}" style="display:inline-block;background:${BRAND.blue};color:#fff;text-decoration:none;font-weight:700;padding:10px 22px;border-radius:4px">Read more</a></p>
+</div>`;
+}).join(`\n<hr style="border:0;border-top:1px solid ${BRAND.line};margin:8px 0 20px">\n`);
 // Stands in for the news section among a text template's paragraphs; never reaches an email.
 const NEWS_MARK = "\u0000news";
 // {name} or {custom.key}. No spaces or colons, so CSS like {color:red} in HTML is left alone.
@@ -390,11 +396,11 @@ export function renderOutreachEmail(
   </td></tr>
   <tr><td style="padding:24px 18px 8px">
    ${t.format === "html" ? bodyHtml : blocks.map((b) => (b[0] === NEWS_MARK ? newsHtml(news) : b.map(p).join("\n   "))).join("\n   ")}${button}
-   <p style="margin:0 0 8px;color:${BRAND.muted}">— ${esc(s.senderName)}</p>
+   <p style="margin:0 0 8px">— ${esc(s.senderName)}</p>
   </td></tr>
   <tr><td style="padding:0 18px;text-align:center">
    <div style="border-top:2px solid ${BRAND.teal};margin:16px 0 20px"></div>
-   <p style="margin:0;font-size:12px;line-height:1.5;font-style:italic;text-align:justify">${esc(ABOUT)}</p>${follow || "<p style=\"margin:0 0 20px\"></p>"}
+   <p style="margin:0;font-style:italic;text-align:justify">${esc(ABOUT)}</p>${follow || "<p style=\"margin:0 0 20px\"></p>"}
   </td></tr>
   <tr><td style="padding:16px 18px;background:${BRAND.foot};text-align:center;font-size:12px;line-height:1.6;color:${BRAND.muted}">
    <p style="margin:0 0 10px">${esc(TAGLINE)}</p>

@@ -17,6 +17,9 @@ describe("outreach → GHL", () => {
       email: "ana@evergy.example", companyName: "Evergy", state: "KS" });
     expect(ghlContactBody(c({ name: "", state: null }), "loc")).not.toHaveProperty("firstName");
     expect(ghlTagsFor(c())).toEqual(["outreach", "outreach-clean-cities"]);
+    expect(ghlTagsFor({ ...c(), status: "emailed", step: 2, clicked_at: "2026-12-08T00:00:00Z" }))
+      .toEqual(["outreach", "outreach-clean-cities", "outreach-email-1", "outreach-email-2", "outreach-clicked"]);
+    expect(ghlTagsFor({ ...c(), status: "unsubscribed", step: 1 })).toContain("outreach-unsubscribed");
   });
 
   it("is off without a key or location", () => {

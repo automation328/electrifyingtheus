@@ -12,17 +12,17 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** 18 random bytes as hex — what migration 0035 generates. */
 export const isUnsubToken = (t: unknown): t is string => typeof t === "string" && /^[0-9a-f]{36}$/.test(t);
 
-/** Returns whether a contact matched (for logs only; the HTTP answer is the same either way). Throws on a DB error. */
+/** Returns the unsubscribed address, or null when no contact matched (the HTTP answer is the same either way). Throws on a DB error. */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function unsubscribeByToken(db: any, token: string): Promise<boolean> {
+export async function unsubscribeByToken(db: any, token: string): Promise<string | null> {
   const must = (r: { error?: { message: string } | null }) => { if (r?.error) throw new Error(r.error.message); };
   const found = await db.from("outreach_contacts").select("id,email").eq("unsub_token", token).maybeSingle();
   must(found);
-  if (!found.data) return false;
+  if (!found.data) return null;
   // Suppression first: it's what every send checks, and it outlives the contact row.
   must(await db.from("outreach_suppressions").upsert({ email: normalizeEmail(found.data.email), reason: "unsubscribed" }, { onConflict: "email", ignoreDuplicates: true }));
   must(await db.from("outreach_contacts").update({ status: "unsubscribed", updated_at: new Date().toISOString() }).eq("id", found.data.id));
-  return true;
+  return normalizeEmail(found.data.email);
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
