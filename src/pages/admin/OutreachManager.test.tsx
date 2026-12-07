@@ -34,7 +34,7 @@ vi.mock("@/lib/admin-api", () => ({
   outreachImportRows: vi.fn(async () => ({ imported: 2, skipped: 0, invalid: 0 })),
   outreachMarkReplied: vi.fn(async () => ({ marked: 1, skipped: 0, notFound: ["who@y.org"] })),
   outreachTestSend: vi.fn(async () => ({ sent: 1, failed: [] })),
-  outreachAdd: vi.fn(), outreachUpdate: vi.fn(), outreachSuppress: vi.fn(), outreachImport: vi.fn(async () => ({ imported: 1, skipped: 0, nextOffset: null })), outreachCheck: vi.fn(),
+  outreachAdd: vi.fn(), outreachUpdate: vi.fn(), outreachApprove: vi.fn(async () => ({ approved: 2 })), outreachSuppress: vi.fn(), outreachImport: vi.fn(async () => ({ imported: 1, skipped: 0, nextOffset: null })), outreachCheck: vi.fn(),
   listRows: vi.fn(async () => [{ id: "s1", key: "outreach", value: { mailingAddress: "1 Main St", dailyCap: 30 } }]),
   insertRow: vi.fn(), updateRow: vi.fn(async () => ({})),
 }));
@@ -384,6 +384,18 @@ describe("OutreachManager", () => {
     await waitFor(() => expect(api.outreachUpdate).toHaveBeenCalledWith("c1", expect.objectContaining({
       name: "Ann Lee", org: "Evergy", email: "ann@evergy.example", phone: "316-555-0101", source_url: "",
     })));
+  });
+
+  it("approves every selected new contact in one click", async () => {
+    vi.mocked(api.outreachList).mockResolvedValueOnce({
+      rows: [{ ...row("c7", "Nia"), status: "new" }, { ...row("c8", "Oz"), status: "new" }, row("c9", "Pat")], counts: {}, sentToday: 0,
+      settings: { dailyCap: 30, mailingAddress: "1 Main St", senderName: "ETU", replyTo: "r@x.org" }, templates: [],
+    } as never);
+    render(<QueryClientProvider client={new QueryClient()}><OutreachManager /></QueryClientProvider>);
+    fireEvent.click(await screen.findByRole("checkbox", { name: "Select all contacts shown" }));
+    fireEvent.click(screen.getByRole("button", { name: /approve selected \(2\)/i }));
+    await waitFor(() => expect(api.outreachApprove).toHaveBeenCalledWith(["c7", "c8"]));
+    expect((await screen.findAllByText("Approved 2 contacts.")).length).toBeGreaterThan(0);
   });
 
   it("shows a contact's phone, and no Source link when there is no source page", async () => {

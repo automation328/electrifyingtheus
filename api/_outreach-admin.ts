@@ -37,6 +37,8 @@ export interface OutreachStore {
   insertContacts(rows: ContactInput[]): Promise<number>;
   insertContact(row: ContactInput): Promise<ContactRow>;
   updateContact(id: string, patch: Record<string, unknown>): Promise<ContactRow | null>;
+  /** Approves the given contacts that are "new" or "rejected"; returns how many changed. */
+  approve(ids: string[]): Promise<number>;
   suppress(email: string, reason: "unsubscribed" | "bounced" | "complaint" | "manual"): Promise<void>;
   sentSince(at: Date): Promise<number>;
   logSend(row: { contact_id: string; step: number; sent_by: string; resend_id: string | null; subject: string; result: "sent" | "failed"; error: string | null }): Promise<void>;
@@ -275,6 +277,13 @@ export async function handleOutreach(b: Record<string, unknown>, role: string, a
     for (const r of rows) if (r.status === "emailed") { await store.updateContact(r.id, { status: "replied" }); marked++; }
     return ok({ marked, skipped: rows.length - marked, notFound: emails.filter((e) => !found.has(e)) },
       { target: `${emails.length} addresses`, summary: `marked ${marked} replied` });
+  }
+
+  if (action === "approve") {
+    const ids = (Array.isArray(b.ids) ? b.ids : []).map((x) => str(x, 60)).filter(Boolean).slice(0, 200);
+    if (!ids.length) return bad(400, "no_contacts");
+    const approved = await store.approve(ids);
+    return ok({ approved }, { target: `${ids.length} contacts`, summary: `approved ${approved}` });
   }
 
   if (action === "suppress") {
@@ -574,6 +583,11 @@ export function supabaseStore(db: any): OutreachStore {
     },
     async updateContact(id, patch) {
       return must(await db.from("outreach_contacts").update({ ...patch, updated_at: new Date().toISOString() }).eq("id", id).select(CONTACT_COLS).maybeSingle());
+    },
+    async approve(ids) {
+      const rows = must(await db.from("outreach_contacts").update({ status: "approved", updated_at: new Date().toISOString() })
+        .in("id", ids).in("status", ["new", "rejected"]).select("id")) as { id: string }[] | null;
+      return rows?.length ?? 0;
     },
     async suppress(email, reason) {
       must(await db.from("outreach_suppressions").upsert({ email, reason }, { onConflict: "email", ignoreDuplicates: true }));

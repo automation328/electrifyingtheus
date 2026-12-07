@@ -15,7 +15,7 @@ import { blocksToHtml, blocksFromText, newEmailBlock, type EmailBlock } from "..
 import PageHeader from "@/components/admin/PageHeader";
 import { Button } from "@/components/ui/button";
 import {
-  outreachList, outreachAdd, outreachUpdate, outreachSuppress, outreachImport, outreachPreview, outreachSend, outreachCheck, outreachTestSend,
+  outreachList, outreachAdd, outreachUpdate, outreachApprove, outreachSuppress, outreachImport, outreachPreview, outreachSend, outreachCheck, outreachTestSend,
   outreachSearch, outreachFindInbox, outreachImportRows, outreachMarkReplied, type OutreachSearchResult, type OutreachSearchSource, type OutreachListFilter,
   listRows, insertRow, updateRow, type OutreachRow, type OutreachStep, type OutreachExclusion, type OutreachListedTemplate,
 } from "@/lib/admin-api";
@@ -123,6 +123,8 @@ const OutreachManager = () => {
   }, [rows, selected]);
   const ids = [...selected];
   // Any selection change voids the preview: Send must go only to the people it showed.
+  // Selected contacts the "Approve selected" button would change.
+  const toApprove = rows.filter((r) => selected.has(r.id) && (r.status === "new" || r.status === "rejected")).map((r) => r.id);
   const toggle = (id: string) => { setPreview(null); setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; }); };
   // A filter change hides rows: drop the selection so nobody hidden is previewed or emailed.
   const refilter = (f: () => void) => { setSelected(new Set()); setPreview(null); f(); };
@@ -249,6 +251,15 @@ const OutreachManager = () => {
         <Button size="sm" disabled={!selected.size || !!busy} onClick={() => doPreview()}>
           {busy === "preview" && <Loader2 className="w-4 h-4 animate-spin" />} Preview
         </Button>
+        {toApprove.length > 0 && (
+          <Button size="sm" variant="outline" disabled={!!busy} onClick={() => run("approve", async () => {
+            const r = await outreachApprove(toApprove);
+            setPreview(null);
+            return `Approved ${r.approved} contact${r.approved === 1 ? "" : "s"}.`;
+          })}>
+            {busy === "approve" && <Loader2 className="w-4 h-4 animate-spin" />} Approve selected ({toApprove.length})
+          </Button>
+        )}
         {selected.size > 0 && <button type="button" className="text-xs font-semibold text-muted-foreground hover:text-foreground" onClick={() => { setSelected(new Set()); setPreview(null); }}>Clear selection</button>}
       </div>
 

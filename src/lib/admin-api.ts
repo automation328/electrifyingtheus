@@ -363,6 +363,8 @@ export type OutreachContactPatch = Partial<{
 }>;
 export const outreachUpdate = (id: string, patch: OutreachContactPatch) =>
   call<{ row: ContactRow }>({ op: "outreach", action: "update", id, patch });
+/** Approves the selected contacts that are new or rejected (others are left as they are). */
+export const outreachApprove = (ids: string[]) => call<{ approved: number }>({ op: "outreach", action: "approve", ids });
 /** Marks contacts as replied when their address appears in the pasted text (so they get no follow-up). */
 export const outreachMarkReplied = (text: string) =>
   call<{ marked: number; skipped: number; notFound: string[] }>({ op: "outreach", action: "mark-replied", text });

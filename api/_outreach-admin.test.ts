@@ -21,6 +21,7 @@ function memoryStore(rows: ContactRow[], opts: { suppressed?: string[]; sentToda
     insertContacts: async (rs: ContactInput[]) => rs.length,
     insertContact: async (r) => ({ ...(r as ContactRow), id: "new" }),
     updateContact: async (id, patch) => { const r = rows.find((x) => x.id === id); return r ? Object.assign(r, patch) : null; },
+    approve: async (ids) => rows.filter((r) => ids.includes(r.id) && (r.status === "new" || r.status === "rejected")).map((r) => (r.status = "approved")).length,
     suppress: async (e) => { suppressed.add(e); },
     sentSince: async () => opts.sentToday ?? 0,
     logSend: async (r) => { sends.push(r); },
@@ -223,6 +224,15 @@ describe("op outreach", () => {
     }
     const ok = await handleOutreach({ action: "update", id: rs[0].id, patch: { status: "rejected" } }, "editor", "e@x.org", deps(store));
     expect(ok.status).toBe(200);
+  });
+
+  it("approves the selected new and rejected contacts, and leaves emailed ones alone", async () => {
+    const rs = [row({ status: "new" }), row({ status: "rejected" }), row({ status: "emailed", step: 1 })];
+    const { store } = memoryStore(rs);
+    const r = await handleOutreach({ action: "approve", ids: rs.map((x) => x.id) }, "editor", "e@x.org", deps(store));
+    expect(r).toMatchObject({ status: 200, body: { approved: 2 } });
+    expect(rs.map((x) => x.status)).toEqual(["approved", "approved", "emailed"]);
+    expect((await handleOutreach({ action: "approve", ids: [] }, "editor", "e@x.org", deps(store))).status).toBe(400);
   });
 
   it("imports a pasted page, skipping suppressed addresses", async () => {
