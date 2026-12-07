@@ -48,18 +48,19 @@ describe("email builder blocks", () => {
   it("puts the picked news articles in the email, linked to the site with UTM tags, and drops the section when there are none", () => {
     const blocks: EmailBlock[] = [{ id: "n1", type: "news", heading: "What's new" }];
     const t: OutreachTemplate = { id: "b", name: "B", kind: "first", subject: "S", format: "html", body: blocksToHtml(blocks), blocks, cta: "none", ctaLabel: "" };
-    const news = [{ slug: "ohio-rebate", title: "Ohio adds <a> rebate", summary: "Up to $2,500." }];
+    const news = [{ slug: "ohio-rebate", title: "Ohio adds <a> rebate", summary: "Up to $2,500.", image: "/assets/ohio.jpg" }];
     const e = renderOutreachEmail(contact, 1, facts, settings, t, news);
     expect(e.html).toContain('href="https://electrifyingtheus.com/news/ohio-rebate?utm_source=outreach&amp;utm_medium=email&amp;utm_campaign=news"');
     expect(e.html).toContain("Ohio adds &lt;a&gt; rebate");
     expect(e.html).toContain("What's new");
+    expect(e.html).toContain('<img src="https://electrifyingtheus.com/assets/ohio.jpg" alt="Ohio adds &lt;a&gt; rebate"');
     expect(e.text).toContain("Ohio adds <a> rebate (https://electrifyingtheus.com/news/ohio-rebate?");
-    expect(renderOutreachEmail(contact, 1, facts, settings, t, []).html).not.toContain("<ul");
+    expect(renderOutreachEmail(contact, 1, facts, settings, t, []).html).not.toContain("news-item");
 
     const text: OutreachTemplate = { ...t, format: "text", blocks: undefined, body: "{greeting}\n\n{news}\n\nThanks" };
     const plain = renderOutreachEmail(contact, 1, facts, settings, text, news);
     expect(plain.text).toContain("• Ohio adds <a> rebate\nUp to $2,500.\nhttps://electrifyingtheus.com/news/ohio-rebate?");
-    expect(plain.html).toContain("<ul");
+    expect(plain.html).toContain("news-item");
     expect(renderOutreachEmail(contact, 1, facts, settings, text, []).text).toMatch(/Hi Jane,\n\nThanks/);
     expect(templateErrors({ ...text, subject: "News: {news}" })).toContain("{news} can only go in the body");
   });
@@ -71,6 +72,7 @@ describe("email builder blocks", () => {
     ]);
     expect(out.map((n) => n.slug)).toEqual(["a", "c", "d"]);
     expect(out[0]).toMatchObject({ title: "One two" });
+    expect(cleanNews([{ slug: "a", title: "A", image: "javascript:alert(1)" }, { slug: "b", title: "B", image: "https://x.org/b.jpg" }]).map((n) => n.image)).toEqual([undefined, "https://x.org/b.jpg"]);
     expect(out[0].summary).toHaveLength(200);
     expect(cleanNews("nope")).toEqual([]);
   });

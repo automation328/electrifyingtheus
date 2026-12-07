@@ -122,13 +122,19 @@ export function cleanNews(v: unknown): NewsItem[] {
     const r = (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
     const slug = typeof r.slug === "string" ? r.slug : "";
     const title = oneLine(r.title, 140);
-    return /^[a-z0-9-]{1,120}$/.test(slug) && title ? [{ slug, title, summary: oneLine(r.summary, 200) }] : [];
+    const img = typeof r.image === "string" ? r.image.trim().slice(0, 500) : "";
+    const image = /^(https:\/\/[^\s"'<>]+|\/[\w./~%-]+)$/.test(img) ? img : "";
+    return /^[a-z0-9-]{1,120}$/.test(slug) && title ? [{ slug, title, summary: oneLine(r.summary, 200), ...(image ? { image } : {}) }] : [];
   }).slice(0, MAX_NEWS);
 }
 const newsText = (news: NewsItem[]) => news.map((n) => [`• ${n.title}`, ...(n.summary ? [n.summary] : []), newsUrl(n.slug)].join("\n")).join("\n\n");
-const newsHtml = (news: NewsItem[]) => news.length
-  ? `<ul style="margin:0 0 14px;padding-left:20px">${news.map((n) => `<li style="margin:0 0 10px"><a href="${esc(newsUrl(n.slug))}" style="color:${BRAND.blue};font-weight:600">${esc(n.title)}</a>${n.summary ? `<br><span style="color:${BRAND.muted};font-size:14px">${esc(n.summary)}</span>` : ""}</li>`).join("")}</ul>`
-  : "";
+// shortcut: built-in posts use hashed /assets/ paths, so an image changed in a later deploy breaks it in emails already sent; host article images in Media if that matters.
+const absImage = (src: string) => (src.startsWith("/") ? `${SITE}${src}` : src);
+// Each article: its picture (when it has one), then the linked title and summary, like the newsletter's past-webinar cards.
+const newsHtml = (news: NewsItem[]) => news.map((n) => `<div class="news-item" style="margin:0 0 22px">${n.image ? `
+ <a href="${esc(newsUrl(n.slug))}"><img src="${esc(absImage(n.image))}" alt="${esc(n.title)}" width="564" style="display:block;width:100%;max-width:564px;height:auto;border:0;border-radius:8px;margin:0 0 10px"></a>` : ""}
+ <a href="${esc(newsUrl(n.slug))}" style="color:${BRAND.blue};font-weight:700;font-size:16px">${esc(n.title)}</a>${n.summary ? `<br><span style="color:${BRAND.muted};font-size:14px">${esc(n.summary)}</span>` : ""}
+</div>`).join("\n");
 // Stands in for the news section among a text template's paragraphs; never reaches an email.
 const NEWS_MARK = "\u0000news";
 // {name} or {custom.key}. No spaces or colons, so CSS like {color:red} in HTML is left alone.

@@ -55,7 +55,8 @@ export interface OutreachSettings {
 export interface CustomValue { key: string; value: string }
 
 /** A site article for the {news} section. Links are built from the slug on the server, never taken from a request. */
-export interface NewsItem { slug: string; title: string; summary: string }
+/** image: the article's picture, a full https URL or a site path ("/assets/x.jpg"). */
+export interface NewsItem { slug: string; title: string; summary: string; image?: string }
 
 /** An outreach email an editor can edit or create in the CMS. */
 export interface OutreachTemplate {

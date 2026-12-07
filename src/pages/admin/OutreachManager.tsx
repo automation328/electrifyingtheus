@@ -89,7 +89,7 @@ const OutreachManager = () => {
   const { posts } = usePosts();
   const newsItems = useMemo((): NewsItem[] => [...posts]
     .sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0))
-    .slice(0, 10).map((p) => ({ slug: p.slug, title: p.title, summary: summaryOf(p.excerpt ?? "") })), [posts]);
+    .slice(0, 10).map((p) => ({ slug: p.slug, title: p.title, summary: summaryOf(p.excerpt ?? ""), image: p.image })), [posts]);
   const newestNews = useMemo(() => newsItems.slice(0, 2), [newsItems]);
   // Per-batch picks (null = the 2 newest) and the articles the current preview showed: Send uses exactly those.
   const [newsPicks, setNewsPicks] = useState<string[] | null>(null);
