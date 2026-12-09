@@ -295,6 +295,7 @@ const FindACharger = () => {
               largest, because it is the answer. Stacked on a phone, where there
               is no room for two columns. */}
           <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between lg:gap-6">
+            <div className="flex flex-col gap-2">
             <div className="inline-flex flex-wrap gap-1.5 rounded-full border border-border bg-card/70 p-1.5 shadow-card">
               {LEVELS.map((l) => {
                 const on = level === l.key;
@@ -319,6 +320,10 @@ const FindACharger = () => {
                   </button>
                 );
               })}
+            </div>
+            <p className="pl-2 text-xs md:text-sm text-muted-foreground">
+              Closest stations are listed first. Pick a charging level to show only those stations.
+            </p>
             </div>
 
             <div className="flex flex-col gap-1.5 lg:items-end">

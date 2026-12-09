@@ -42,7 +42,7 @@ describe("incentiveHeadline", () => {
   it("reports a vehicle programme where one exists", () => {
     const co = incentiveHeadline("CO", { audience: "consumer" });
     expect(co.hasVehicleProgram).toBe(true);
-    expect(co.topVehicleAmount).toBe(3_500);
+    expect(co.topVehicleAmount).toBe(3_250);
   });
 
   it("leaves states with no commercial programmes untouched by the filter", () => {
@@ -234,8 +234,8 @@ describe("consumerIncentivesFor", () => {
 
   it("respects the ZIP's utility, not just its state", () => {
     expect(names("CA", "90012", { usedCar: true })).toContain("Used EV Rebate"); // LADWP
-    expect(names("CA", "90012")).not.toContain("PG&E Empower EV");
-    expect(names("CA", "94110")).toContain("PG&E Empower EV");
+    expect(names("CA", "90012")).not.toContain("Residential Vehicle-to-Everything (V2X) Pilot");
+    expect(names("CA", "94110")).toContain("Residential Vehicle-to-Everything (V2X) Pilot");
   });
 
   it("does not offer a pre-owned rebate on a new car", () => {
